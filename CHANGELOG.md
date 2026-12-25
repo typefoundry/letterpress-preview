@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.1.0
+
+-   The code of the template is in the panel, next to the e-mail: point at a tag to see what it has made, or at an
+    element to see its tag. Loops, conditions and your own components too
+-   The HTML is in the panel too, and a line of it shows its element. The code scrolls only when nothing of the tag is
+    on the screen, and slowly
+-   The look of the site of Letterpress: its colors and fonts, light and dark; the e-mail and its code are two sheets
+-   The names without "Email" at the end: `WelcomeEmail` is Welcome
+-   Fixed: the edge of the panel cut the tooltips
+-   The panel is on the right of a wide window until you move it
+
 ## 1.0.2
 
 -   A new logo: an e-mail put together from blocks

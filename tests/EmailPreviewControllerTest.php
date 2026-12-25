@@ -13,6 +13,7 @@ use Symfony\Component\Routing\RouteCollection;
 use Typefoundry\Letterpress\Preview\EmailPreviewController;
 use Typefoundry\Letterpress\Preview\ExportCommand;
 use Typefoundry\Letterpress\Preview\Tests\Fixtures\PlainEngine;
+use Typefoundry\Letterpress\Preview\Tests\Fixtures\TracingEngine;
 
 final class EmailPreviewControllerTest extends TestCase
 {
@@ -24,12 +25,22 @@ final class EmailPreviewControllerTest extends TestCase
 
         $id = EmailPreviewController::id('template:emails/order');
         $page = (string) $controller->email(new Request(), $id)->getContent();
-        self::assertStringContainsString('data-tooltip="The Blade template (5)"', $page);
+        self::assertStringContainsString('data-tooltip="The Blade template (5): point at a tag to see it in the e-mail"', $page);
         self::assertStringContainsString('Order of Ann', $page);
         self::assertStringContainsString('<p>Hi, Ann</p>', (string) $controller->html(new Request(), $id)->getContent());
 
         $this->expectException(NotFoundHttpException::class);
         $controller->html(new Request(), 'no.such.email');
+    }
+
+    public function testTheHtmlIsNextToTheTemplateAndTheNamesAreShort(): void
+    {
+        $page = (string) $this->controller(new PlainEngine())->email(new Request(), EmailPreviewController::id('template:emails/order'))->getContent();
+        self::assertMatchesRegularExpression('~data-tab="code".*data-tab="html".*data-tab="checks"~s', $page);
+        self::assertStringNotContainsString('data-view="source"', $page);
+
+        $name = new \ReflectionMethod(EmailPreviewController::class, 'shortName');
+        self::assertSame(['EventTicket', 'Welcome', 'Email'], array_map(static fn (string $class): mixed => $name->invoke(null, $class), ['App\Email\EventTicketEmail', 'App\Mail\Welcome', 'App\Email']));
     }
 
     public function testWithoutEmails(): void
@@ -49,6 +60,21 @@ final class EmailPreviewControllerTest extends TestCase
         $page = (string) $this->controller(new PlainEngine(html: $html))->email(new Request(), $id)->getContent();
         self::assertStringNotContainsString('No <code>&lt;Preview&gt;</code>', $page);
         self::assertStringContainsString('<span data-preheader>Your order is ready</span>', $page);
+    }
+
+    public function testTheFrameKnowsTheTagsTheEmailDoesNot(): void
+    {
+        $id = EmailPreviewController::id('template:emails/order');
+        $controller = $this->controller(new TracingEngine());
+
+        self::assertStringContainsString('tags=1', (string) $controller->email(new Request(), $id)->getContent());
+        self::assertStringContainsString('<p data-lp-tag="', (string) $controller->html(new Request(['tags' => '1']), $id)->getContent());
+        self::assertSame('<p>Hi, Ann</p>', $controller->html(new Request(), $id)->getContent());
+
+        // An engine of an earlier version: the frame as it was
+        $plain = $this->controller(new PlainEngine());
+        self::assertStringNotContainsString('tags=1', (string) $plain->email(new Request(), $id)->getContent());
+        self::assertSame('<p>Hi, Ann</p>', $plain->html(new Request(['tags' => '1']), $id)->getContent());
     }
 
     public function testExport(): void

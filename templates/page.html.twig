@@ -50,7 +50,6 @@
         <div class="folder" data-folder="{{ folder.path }}" style="--depth: {{ depth }}">
             <button type="button" class="folder-toggle" data-folder-toggle style="--depth: {{ depth }}">
                 <span class="chevron">{{ _self.icon('chevron', 12) }}</span>
-                {{ _self.icon('folder', 14) }}
                 <span class="name">{{ name }}</span>
                 <span class="count">{{ folder.count }}</span>
             </button>
@@ -59,7 +58,6 @@
     {%- endfor -%}
     {%- for email in node.emails -%}
         <a class="email-link{{ email.active ? ' active' }}" href="{{ email.url }}" data-tooltip="{{ email.class }}" data-tooltip-side="right" style="--depth: {{ depth }}" data-email="{{ email.name|lower }} {{ email.class|lower }} {{ email.directory|default('')|lower }}">
-            {{ _self.icon('mail', 14) }}
             <span class="name">{{ email.name }}</span>
             {% if not email.hasPreview %}<span class="flag" data-tooltip="No EmailPreviewInterface: the preview has no data to build it" data-tooltip-side="right">no data</span>{% endif %}
         </a>
@@ -213,7 +211,7 @@
                     {% if issue.count > 1 %}<span class="times">× {{ issue.count }}</span>{% endif %}
                     <code class="where" title="{{ issue.where }}">{{ issue.where }}</code>
                 </div>
-                <span class="compat-support {{ issue.support < 50 ? 'err' : (issue.support < 80 ? 'warn' : 'ok') }}" tabindex="0" data-tooltip="Works in {{ issue.support }}% of the {{ clients|length }} mail clients; a partial support counts as half" data-tooltip-align="end">{{ issue.support }}%</span>
+                <span class="compat-support {{ issue.support < 50 ? 'err' : (issue.support < 80 ? 'warn' : 'ok') }}" tabindex="0" data-tooltip="Works in {{ issue.support }}% of the {{ clients|length }} mail clients; a partial support counts as half">{{ issue.support }}%</span>
                 <div class="compat-clients">
                     {#- A family in both lists: its platforms tell them apart -#}
                     {% set both = row.unsupported|keys|filter(f => f in row.partial|keys) %}
@@ -314,8 +312,6 @@
                         <button type="button" data-view="preview" data-tooltip="Preview (1)">{{ _self.icon('eye', 14) }} Preview</button>
                         <button type="button" data-view="text" data-tooltip="Text (2)">{{ _self.icon('text', 14) }} Text</button>
                         <button type="button" data-view="inbox" data-tooltip="In the inbox (3)">{{ _self.icon('inbox', 14) }} Inbox</button>
-                        <button type="button" data-view="source" data-tooltip="HTML (4)">{{ _self.icon('code', 14) }} HTML</button>
-                        {% if current.twig and not current.error %}<button type="button" data-view="twig" data-tooltip="The {{ language }} template (5)">{{ _self.icon('braces', 14) }} {{ language }}</button>{% endif %}
                     </div>
                     <span class="spacer"></span>
                     <div class="context" role="group" aria-label="The e-mail">
@@ -428,17 +424,9 @@
                         </div>
                         <div class="frame" data-pane="preview" data-frame>
                             <span class="handle left" data-handle="-1" aria-label="Drag to resize"></span>
-                            <iframe src="{{ current.frameUrl }}" title="E-mail" scrolling="no"></iframe>
+                            <iframe src="{{ current.tracedUrl }}" title="E-mail" scrolling="no"></iframe>
+                            <div class="tag-marks" data-tag-marks aria-hidden="true"></div>
                             <span class="handle right" data-handle="1" aria-label="Drag to resize"></span>
-                        </div>
-                        <div class="code" data-pane="source" hidden>
-                            <div class="code-bar">
-                                {{ _self.icon('code', 14) }} HTML · {{ (current.size / 1024)|number_format(1) }} KB
-                                <span class="spacer"></span>
-                                <button class="icon-button" type="button" data-wrap="source" data-tooltip="Wrap the lines" aria-label="Wrap the lines">{{ _self.icon('wrap') }}</button>
-                                <button class="icon-button" type="button" data-copy="html" data-tooltip="Copy" aria-label="Copy">{{ _self.icon('copy') }}</button>
-                            </div>
-                            <pre data-source data-wrappable="source"></pre>
                         </div>
                         <div class="code" data-pane="text" hidden>
                             <div class="code-bar">
@@ -449,18 +437,6 @@
                             <pre class="wrap" data-text></pre>
                         </div>
                         {{ _self.inbox(current) }}
-                        {% if current.twig %}
-                            <div class="code" data-pane="twig" hidden>
-                                <div class="code-bar">
-                                    {{ _self.icon('braces', 14) }} <span class="code-file" data-tooltip="{{ current.twig.name }}">{{ current.twig.path ?? current.twig.name }}</span> · {{ current.twig.lines|length }} {{ current.twig.lines|length == 1 ? 'line' : 'lines' }}
-                                    <span class="spacer"></span>
-                                    {% if current.twig.link %}<a class="icon-button" href="{{ current.twig.link }}" data-tooltip="Open in the IDE" aria-label="Open in the IDE">{{ _self.icon('external') }}</a>{% endif %}
-                                    <button class="icon-button" type="button" data-wrap="twig" data-tooltip="Wrap the lines" aria-label="Wrap the lines">{{ _self.icon('wrap') }}</button>
-                                    <button class="icon-button" type="button" data-copy="twig" data-tooltip="Copy" aria-label="Copy">{{ _self.icon('copy') }}</button>
-                                </div>
-                                <pre data-wrappable="twig">{% for line in current.twig.lines %}<span class="line">{{ line ? line|raw : ' ' }}</span>{% endfor %}</pre>
-                            </div>
-                        {% endif %}
                         {# The HTML and the text as they are, for the code views and the copy #}
                         <textarea hidden data-raw="html">{{ current.html }}</textarea>
                         <textarea hidden data-raw="text">{{ current.text }}</textarea>
@@ -475,6 +451,10 @@
                     <div class="panel-resize" data-panel-resize data-tooltip="Drag to resize · double-click to hide" data-tooltip-side="top"></div>
                     <div class="panel-tabs">
                         <div class="tab-list" role="tablist" data-tab-list>
+                        {% if current.twig %}
+                            <button type="button" role="tab" data-tab="code" data-tooltip="The {{ language }} template (5): point at a tag to see it in the e-mail">{{ _self.icon('braces', 14) }} {{ language }}</button>
+                        {% endif %}
+                        <button type="button" role="tab" data-tab="html" data-tooltip="The HTML of the e-mail (4): point at a line to see it in the e-mail">{{ _self.icon('code', 14) }} HTML</button>
                         {% set checks = current.checks %}
                         {% set toFix = (checks.error ?? []) is not empty or (checks.warning ?? []) is not empty %}
                         <button type="button" role="tab" data-tab="checks" data-tooltip="Mistakes, mail clients, accessibility">
@@ -510,6 +490,33 @@
                         <button class="icon-button panel-toggle" type="button" data-panel-toggle data-tooltip="Show / hide" data-tooltip-side="left" aria-label="Show / hide">{{ _self.icon('chevron') }}</button>
                     </div>
                     <div class="panel-body">
+                        {% if current.twig %}
+                            <div class="panel-section" data-section="code">
+                                <div class="code" data-code>
+                                    <div class="code-bar">
+                                        <span class="code-file" data-tooltip="{{ current.twig.path ?? current.twig.name }}">{{ current.twig.path ?? current.twig.name }}</span>
+                                        <span class="spacer"></span>
+                                        <span class="code-tag" data-code-tag></span>
+                                        {% if current.twig.link %}<a class="icon-button" href="{{ current.twig.link }}" data-tooltip="Open in the IDE" data-tooltip-side="left" aria-label="Open in the IDE">{{ _self.icon('external') }}</a>{% endif %}
+                                        <button class="icon-button" type="button" data-wrap="twig" data-tooltip="Wrap the lines" data-tooltip-side="left" aria-label="Wrap the lines">{{ _self.icon('wrap') }}</button>
+                                        <button class="icon-button" type="button" data-copy="twig" data-tooltip="Copy" data-tooltip-side="left" aria-label="Copy">{{ _self.icon('copy') }}</button>
+                                    </div>
+                                    <pre data-wrappable="twig">{% for line in current.twig.lines %}<span class="line">{{ line ? line|raw : ' ' }}</span>{% endfor %}</pre>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="panel-section" data-section="html">
+                            <div class="code" data-code="html">
+                                <div class="code-bar">
+                                    HTML · {{ (current.size / 1024)|number_format(1) }} KB
+                                    <span class="spacer"></span>
+                                    <span class="code-tag" data-code-tag></span>
+                                    <button class="icon-button" type="button" data-wrap="source" data-tooltip="Wrap the lines" data-tooltip-side="left" aria-label="Wrap the lines">{{ _self.icon('wrap') }}</button>
+                                    <button class="icon-button" type="button" data-copy="html" data-tooltip="Copy" data-tooltip-side="left" aria-label="Copy">{{ _self.icon('copy') }}</button>
+                                </div>
+                                <pre data-source data-wrappable="source"></pre>
+                            </div>
+                        </div>
                         <div class="panel-section" data-section="checks">
                             {% if checks is empty %}
                                 <div class="all-good"><span class="badge">{{ _self.icon('check', 16) }}</span> No issues: the code, the contrast, the alt texts, the links and the headings are fine.</div>
@@ -693,6 +700,15 @@
             const box = active.getBoundingClientRect(), view = list.getBoundingClientRect();
             if (box.top < view.top || box.bottom > view.bottom) active.scrollIntoView({ block: 'center' });
         }
+        const fade = () => {
+            list.classList.toggle('more-up', list.scrollTop > 2);
+            list.classList.toggle('more-down', list.scrollTop + list.clientHeight < list.scrollHeight - 2);
+        };
+        list.addEventListener('scroll', fade, { passive: true });
+        // The window, a folded folder, the search: the list or what is in it has another height
+        const sizes = new ResizeObserver(fade);
+        [list, ...list.children].forEach((part) => sizes.observe(part));
+        fade();
         const saveList = () => { try { sessionStorage.setItem(listKey, String(list.scrollTop)); } catch (e) {} };
         list.addEventListener('scroll', saveList, { passive: true });
         addEventListener('pagehide', saveList);
@@ -797,17 +813,26 @@
     // The views: preview, HTML, text
     const raw = (name) => $(`[data-raw="${name}"]`)?.value ?? '';
     const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    // The start tags, numbered with characters no e-mail has: a line of the HTML knows its element. Not in the comments
+    // (<!--[if mso]>) and in the styles, they make no elements
+    const numberTags = (html) => {
+        let number = 0;
+        return html.replace(/<!--[\s\S]*?-->|<(style|script|title)\b[\s\S]*?<\/\1\s*>|<[a-z][^\s>\/]*/gi, (match, raw) => raw || match.startsWith('<!--') ? match : `${match}\uE000${number++}\uE001`);
+    };
+    const NUMBER = /\uE000(\d+)\uE001/;
     const formatHtml = (html) => {
         // One element a line, indented: the HTML of the e-mail is minified
         const tokens = html.replace(/>\s+</g, '><').split(/(<!--[\s\S]*?-->|<[^>]+>)/).filter((token) => '' !== token.trim());
         const voids = /^<(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr|!doctype)\b/i;
-        let depth = 0;
-        return tokens.map((token) => {
-            if (/^<\//.test(token)) depth = Math.max(depth - 1, 0);
-            const line = '  '.repeat(depth) + token.trim();
-            if (/^<[a-z]/i.test(token) && !voids.test(token) && !/\/>$/.test(token)) depth++;
-            return line;
-        }).join('\n');
+        const open = [];
+        return tokens.flatMap((token) => {
+            // The element of the line: of its tag, or the one its text is in
+            let tag = token.match(NUMBER)?.[1] ?? (token.startsWith('<!--') ? null : open.at(-1) ?? null);
+            if (/^<\//.test(token)) open.pop();
+            const text = '  '.repeat(open.length) + token.trim().replace(NUMBER, '');
+            if (/^<[a-z]/i.test(token) && !voids.test(token) && !/\/>$/.test(token)) open.push(tag);
+            return text.split('\n').map((line) => ({ text: line, tag }));
+        });
     };
     // The highlighting of the HTML view, as an editor: the tags, their attributes and values, the comments, the
     // doctype, the entities, and the CSS of <style> and of style="…" (at-rules, selectors, properties, values)
@@ -886,25 +911,31 @@
             return style ? css(text, style) : span('text', text);
         }); });
     };
-    let sourceReady = false;
+    let textReady = false, htmlReady = false;
     // "As received": the e-mail filled with the substitutions of a recipient (fillReceived() below)
     let received = null;
-    const showSource = () => {
-        if (sourceReady) return;
-        $('[data-source]').innerHTML = highlightLines(formatHtml(raw('html')).split('\n')).map((line) => `<span class="line">${line}</span>`).join('');
+    const showText = () => {
+        if (textReady) return;
         $('[data-text]').innerHTML = (received?.text ?? raw('text')).split('\n').map((line) => `<span class="line">${escape(line) || ' '}</span>`).join('');
-        sourceReady = true;
+        textReady = true;
+    };
+    const showHtml = () => {
+        if (htmlReady) return;
+        const lines = formatHtml(numberTags(raw('html')));
+        $('[data-source]').innerHTML = highlightLines(lines.map((line) => line.text)).map((line, index) => `<span class="line"${null === lines[index].tag ? '' : ` data-tag="${lines[index].tag}"`}>${line || ' '}</span>`).join('');
+        htmlReady = true;
+        linkFrame();
     };
     $$('[data-wrap]').forEach((button) => button.addEventListener('click', () => $(`[data-wrappable="${button.dataset.wrap}"]`)?.classList.toggle('wrap')));
 
     const setView = (view) => {
-        // A view the e-mail has not (Twig, without a template known to the loader): the preview
+        // A view the e-mail has not: the preview
         if (!$(`[data-view="${view}"]`)) view = 'preview';
         $$('[data-view]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
         $$('[data-pane]').forEach((pane) => pane.hidden = pane.dataset.pane !== view);
         // Kept in its place, the views do not move: inactive out of the preview
         $('[data-devices]').classList.toggle('inactive', 'preview' !== view);
-        if ('preview' !== view) showSource();
+        if ('text' === view) showText();
         store.set('view', view);
     };
     $$('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
@@ -976,6 +1007,7 @@
         // The keys work when the e-mail has the focus too
         iframe.contentDocument.addEventListener('keydown', shortcuts);
         applyDark(iframe.contentDocument, store.get('dark', ''));
+        linkFrame();
         restoreScroll();
     });
     addEventListener('resize', fit);
@@ -1186,9 +1218,12 @@
             else iframe.removeAttribute('srcdoc');
             subjects.forEach(([element, text]) => element.textContent = mode && received ? received.subject[0] : text);
             preheaders.forEach(([element, text]) => element.textContent = mode && received ? received.subject[1] : text);
-            sourceReady = false;
-            if ('preview' !== store.get('view', 'preview')) showSource();
+            textReady = false;
+            if ('text' === store.get('view', 'preview')) showText();
         };
+        // The HTML of the frame, its elements know their tags
+        let traced = null;
+        const tracedHtml = () => traced ??= fetch(iframe.getAttribute('src')).then((response) => response.ok ? response.text() : raw('html'), () => raw('html'));
         let run = 0;
         const fillReceived = async () => {
             const mode = fillSelect.value;
@@ -1208,7 +1243,7 @@
                 return;
             }
             try {
-                const [html, text, subject] = await Promise.all([raw('html'), raw('text'), subjects[0]?.[1] ?? ''].map((source) => fill(source, data)));
+                const [html, text, subject] = await Promise.all([await tracedHtml(), raw('text'), subjects[0]?.[1] ?? ''].map((source) => fill(source, data)));
                 // The preview text: without <Preview> it is the beginning of the body, cut in the middle of a tag
                 // (a loop opened, not closed): the engine fails on it. Then, as a mail client: the beginning of the text filled in.
                 const given = preheaders[0]?.[1] ?? '';
@@ -1444,6 +1479,7 @@
     // The panel
     const panel = $('[data-panel]');
     const setTab = (tab) => {
+        if ('html' === tab) showHtml();
         $$('[data-tab]').forEach((button) => button.setAttribute('aria-selected', String(button.dataset.tab === tab)));
         $$('[data-section]').forEach((section) => section.classList.toggle('active', section.dataset.section === tab));
         store.set('tab', tab);
@@ -1535,15 +1571,16 @@
     // Bottom or right, as the dock of Chrome DevTools
     const setDock = (dock) => {
         main?.classList.toggle('dock-right', 'right' === dock);
-        // The tooltips of the tabs open to the left, inside the window
-        $$('[data-tab][data-tooltip]').forEach((tab) => 'right' === dock ? tab.dataset.tooltipSide = 'left' : delete tab.dataset.tooltipSide);
-        store.set('dock', dock);
     };
     if (panel) {
-        setPanelWidth(Number(store.get('panel-width', 460)));
-        setDock(store.get('dock', 'bottom'));
+        setPanelWidth(Number(store.get('panel-width', Math.round(Math.min(600, innerWidth * .36)))));
+        setDock(store.get('dock-to', innerWidth < 1100 ? 'bottom' : 'right'));
     }
-    $('[data-dock-toggle]')?.addEventListener('click', () => setDock(docked() ? 'bottom' : 'right'));
+    $('[data-dock-toggle]')?.addEventListener('click', () => {
+        const dock = docked() ? 'bottom' : 'right';
+        setDock(dock);
+        store.set('dock-to', dock);
+    });
     resizer?.addEventListener('dblclick', () => {
         panel.classList.toggle('collapsed');
         store.set('panel', panel.classList.contains('collapsed') ? 'closed' : 'open');
@@ -1597,6 +1634,170 @@
         $('summary', fold).addEventListener('click', () => store.set(key, fold.open ? 'closed' : 'open'));
     });
 
+    // The code and the e-mail show each other. In the template, a tag and the elements it has made (data-lp-tag, TagTrace);
+    // in the HTML, a line and its element. A code: its tags → their names, their elements, and the tag of an element
+    const marks = $('[data-tag-marks]');
+    const codes = $$('[data-code]').map((root) => ({ root, pre: $('pre', root), status: $('[data-code-tag]', root), names: new Map(), made: new Map(), tagOf: () => undefined }));
+    const openCode = () => panel.classList.contains('collapsed') ? undefined : codes.find((code) => code.root.parentElement.classList.contains('active'));
+    const linkTemplate = (code, doc) => {
+        // The elements of the tags of other templates belong to the component that uses them
+        code.names = new Map($$('[data-tag]', code.root).map((part) => [part.dataset.tag, part.dataset.name]));
+        const tagsOf = (element) => (element.dataset?.lpTag ?? '').split(' ').filter((tag) => code.names.has(tag));
+        code.made = new Map();
+        $$('[data-lp-tag]', doc).forEach((element) => tagsOf(element).forEach((tag) => code.made.set(tag, [...code.made.get(tag) ?? [], element])));
+        // One element of several tags: the inner one is the last
+        code.tagOf = (element) => tagsOf(element).at(-1);
+    };
+    const linkHtml = (code, doc) => {
+        code.names = new Map(); code.made = new Map();
+        const tags = new Map();
+        code.tagOf = (element) => tags.get(element);
+        if (!htmlReady) return;
+        // The same HTML, its elements numbered: they are in the order of the ones of the frame. Not the same ones when the
+        // substitutions have changed the elements themselves: then nothing is linked
+        const numbered = new DOMParser().parseFromString(numberTags(raw('html')).replace(new RegExp(NUMBER, 'g'), ' data-n="$1"'), 'text/html');
+        const from = $$('*', numbered.body), to = $$('*', doc.body);
+        if (from.length !== to.length || from.some((element, index) => element.tagName !== to[index].tagName)) return;
+        from.forEach((element, index) => {
+            const tag = element.dataset.n;
+            if (undefined === tag) return;
+            code.names.set(tag, element.localName);
+            code.made.set(tag, [to[index]]);
+            tags.set(to[index], tag);
+        });
+    };
+
+    // A calm scroll: from where it is, slower at both ends; the wheel takes over
+    const glides = new Map();
+    const stopGlide = (box) => { cancelAnimationFrame(glides.get(box)); glides.delete(box); };
+    const glide = (box, to) => {
+        stopGlide(box);
+        const from = box.scrollTop, way = Math.max(0, Math.min(to, box.scrollHeight - box.clientHeight)) - from;
+        if (Math.abs(way) < 2) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { box.scrollTop = from + way; return; }
+        const time = Math.min(900, 380 + Math.abs(way) * .3);
+        let start = null;
+        const step = (now) => {
+            const part = Math.min(1, (now - (start ??= now)) / time);
+            box.scrollTop = from + way * (part < .5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2);
+            part < 1 ? glides.set(box, requestAnimationFrame(step)) : glides.delete(box);
+        };
+        glides.set(box, requestAnimationFrame(step));
+    };
+    // Only when nothing of the target is on the screen, and then to the upper third, with what is around it
+    const bring = (box, targets) => {
+        const view = box.getBoundingClientRect();
+        if (!targets.length || targets.some(({ top, bottom }) => Math.min(bottom, view.bottom) - Math.max(top, view.top) >= Math.min(bottom - top, 60) - 1)) { stopGlide(box); return; }
+        glide(box, box.scrollTop + targets[0].top - view.top - view.height * .3);
+    };
+    // The pointer passes over many things on its way: the scroll waits until it stays, the marks do not blink in between
+    let scrolling = 0, leaving = 0, pointed = null;
+    const wait = (move) => { clearTimeout(scrolling); scrolling = setTimeout(move, 220); };
+
+    const mark = (elements, name) => {
+        const boxes = elements.map((element) => element.getBoundingClientRect()).filter((box) => box.width && box.height);
+        marks.classList.remove('out');
+        while (marks.childElementCount > boxes.length) marks.lastElementChild.remove();
+        boxes.forEach((box, index) => {
+            // The same marks move to the next elements
+            const mark = marks.children[index] ?? marks.appendChild(document.createElement('div'));
+            mark.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`;
+            // A tint over the whole e-mail would change its colors
+            mark.className = box.height > 400 ? 'large' : '';
+            if (index) return;
+            const label = mark.firstElementChild ?? mark.appendChild(document.createElement('span'));
+            label.textContent = name;
+            label.className = box.top < 24 ? 'inside' : '';
+        });
+        return boxes.length;
+    };
+    const unline = () => codes.forEach((code) => $$('.line.on, .line.in, [data-tag].on', code.root).forEach((part) => part.classList.remove('on', 'in')));
+    let shown = null;
+    const choose = (code, tag, elements) => {
+        clearTimeout(leaving);
+        if (tag !== shown) {
+            unline();
+            const parts = $$(`[data-tag="${tag}"]`, code.pre), lines = parts.map((part) => part.closest('.line'));
+            const last = lines.at(-1);
+            // <Html> and <Body> are the whole code: only where they begin and end
+            const whole = /^(html|body)$/i.test(code.names.get(tag) ?? '');
+            for (let line = lines[0]; line; line = line === last ? null : line.nextElementSibling) {
+                if (line === lines[0] || line === last) line.classList.add('on');
+                else if (!whole) line.classList.add('in');
+            }
+            parts.forEach((part) => part.classList.add('on'));
+            shown = tag;
+        }
+        const name = `<${code.names.get(tag) ?? ''}>`, count = mark(elements, name);
+        code.status.textContent = count > 1 ? `${count} in the e-mail` : count || !code.names.has(tag) ? '' : `${name} shows nothing here`;
+    };
+    const forget = (now = false) => {
+        clearTimeout(scrolling); clearTimeout(leaving);
+        pointed = null;
+        const clear = () => { marks?.classList.add('out'); unline(); shown = null; codes.forEach((code) => code.status.textContent = ''); };
+        now ? (clear(), marks?.replaceChildren()) : leaving = setTimeout(clear, 160);
+    };
+    // Before and after the text of a line: the tag its text begins with, not the ones around it
+    const firstPart = (line) => {
+        const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) if (texts.currentNode.data.trim()) return texts.currentNode.parentElement.closest('[data-tag]');
+        return null;
+    };
+    // From the code to the e-mail
+    codes.forEach((code) => {
+        code.pre.addEventListener('mousemove', (event) => {
+            const line = event.target.closest?.('.line');
+            if (!line) return;
+            const part = event.target.closest('[data-tag]') ?? firstPart(line), tag = part?.dataset.tag;
+            // The head and the styles are nowhere in the e-mail
+            if (!tag || part.closest('[data-name="Head"], [data-name="Style"]') || 'html' === code.root.dataset.code && !code.names.has(tag)) { if (null !== pointed) forget(); return; }
+            if (tag === pointed) return;
+            pointed = tag;
+            const elements = code.made.get(tag) ?? [];
+            choose(code, tag, elements);
+            wait(() => {
+                if (frame.hidden) return;
+                // The boxes inside the frame, on the page
+                const top = iframe.getBoundingClientRect().top;
+                bring($('[data-canvas]'), elements.map((element) => element.getBoundingClientRect()).filter((box) => box.height).map((box) => ({ top: top + box.top, bottom: top + box.bottom })));
+            });
+        });
+        code.pre.addEventListener('mouseleave', () => forget());
+        code.pre.addEventListener('wheel', () => stopGlide(code.pre), { passive: true });
+    });
+    $('[data-canvas]')?.addEventListener('wheel', () => stopGlide($('[data-canvas]')), { passive: true });
+    // From the e-mail to the code
+    const listening = new WeakSet();
+    function linkFrame() {
+        const doc = iframe?.contentDocument;
+        if (!doc?.body || 'about:blank' === doc.URL) return;
+        forget(true);
+        codes.forEach((code) => ('html' === code.root.dataset.code ? linkHtml : linkTemplate)(code, doc));
+        if (listening.has(doc)) return;
+        listening.add(doc);
+        doc.addEventListener('mouseover', (event) => {
+            const code = openCode();
+            if (!code) return;
+            for (let element = event.target; element; element = element.parentElement) {
+                const tag = code.tagOf(element);
+                if (undefined === tag) continue;
+                if (tag === pointed && 1 === code.made.get(tag)?.length) { clearTimeout(leaving); return; }
+                pointed = tag;
+                choose(code, tag, [element]);
+                wait(() => {
+                    const lines = $$('.line.on', code.pre);
+                    if (lines.length) bring(code.pre, [{ top: lines[0].getBoundingClientRect().top, bottom: lines.at(-1).getBoundingClientRect().bottom }]);
+                });
+                return;
+            }
+            forget();
+        });
+        doc.documentElement.addEventListener('mouseleave', () => forget());
+        // The wheel over the e-mail scrolls the canvas
+        doc.addEventListener('wheel', () => stopGlide($('[data-canvas]')), { passive: true });
+    }
+    if ('complete' === iframe?.contentDocument?.readyState) linkFrame();
+
     // Live reload: the e-mail is built again on the server, the page reloads when it changes
     const live = $('[data-live]');
     let hash = null;
@@ -1643,7 +1844,7 @@
         const keys = {
             j: () => links[Math.min(index + 1, links.length - 1)]?.click(),
             k: () => links[Math.max(index - 1, 0)]?.click(),
-            1: () => setView('preview'), 2: () => setView('text'), 3: () => setView('inbox'), 4: () => setView('source'), 5: () => setView('twig'),
+            1: () => setView('preview'), 2: () => setView('text'), 3: () => setView('inbox'), 4: () => $('[data-tab="html"]')?.click(), 5: () => $('[data-tab="code"]')?.click(),
             d: () => setDevice('desktop'), t: () => setDevice('tablet'), m: () => setDevice('mobile'),
             '/': () => search?.focus(),
         };

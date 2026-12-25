@@ -100,14 +100,15 @@ final readonly class EmailPreviewController
     }
 
     /**
-     * The e-mail itself, for the frame of the page; ?download=1: as a file; ?thumb=1: light, for a card of the index.
+     * The e-mail itself; ?tags=1: for the frame of the page, its elements know their tags (TagTrace); ?download=1: as a
+     * file; ?thumb=1: light, for a card of the index.
      */
     public function html(Request $request, string $email): Response
     {
         $this->profiler?->disable();
 
         $class = $this->find($email);
-        $rendered = $this->render($class, $this->theme($request), $this->scenario($request, $class), $this->locale($request));
+        $rendered = $this->render($class, $this->theme($request), $this->scenario($request, $class), $this->locale($request), $request->query->getBoolean('tags'));
         if (!$rendered instanceof RenderedEmail) {
             return new Response(ErrorPage::html($rendered), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
@@ -314,6 +315,8 @@ final readonly class EmailPreviewController
             // The text next to the subject in the inbox; from the start of the e-mail when it has no <twig:Preview>
             'preheader' => '',
             'preheaderFromBody' => false,
+            // The frame of the page: with the tags of the template, for the code next to it
+            'tracedUrl' => $this->url(self::ROUTE_HTML, $class, ['theme' => $theme, 'scenario' => $scenario, 'locale' => $locale, 'tags' => $this->engine instanceof TagTracingEngine ? 1 : null]),
             // Of the plain page
             'viewUrls' => [],
             'deviceUrls' => [],
@@ -413,6 +416,7 @@ final readonly class EmailPreviewController
             return null;
         }
         ['path' => $path, 'code' => $code] = $source;
+        $code = str_replace(["\r\n", "\r"], "\n", $code);
         $project = null !== $this->projectDirectory ? rtrim($this->projectDirectory, '/').'/' : null;
         $link = null;
         if (null !== $path && null !== $this->fileLinkFormatter && method_exists($this->fileLinkFormatter, 'format')) {
@@ -425,38 +429,8 @@ final readonly class EmailPreviewController
             'path' => null !== $path && null !== $project && str_starts_with($path, $project) ? substr($path, \strlen($project)) : $path,
             'link' => $link,
             'code' => $code,
-            'lines' => self::highlightedLines(CodeHighlighter::highlight(rtrim($code, "\r\n"), $this->engine->language())),
+            'lines' => TemplateCode::lines(CodeHighlighter::highlight(rtrim($code, "\n"), $this->engine->language()), $code),
         ];
-    }
-
-    /**
-     * The highlighted code cut into lines: a span over several lines ({# … #}, a {% %} on many lines) is closed at the
-     * end of each line and opened again on the next, so each line is whole HTML.
-     *
-     * @return list<string>
-     */
-    private static function highlightedLines(string $html): array
-    {
-        $lines = [];
-        $line = '';
-        $open = [];
-        foreach (preg_split('/(<span[^>]*>|<\/span>|\r?\n)/', $html, -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY) ?: [] as $part) {
-            if (str_starts_with($part, '<span')) {
-                $open[] = $part;
-                $line .= $part;
-            } elseif ('</span>' === $part) {
-                array_pop($open);
-                $line .= $part;
-            } elseif ("\n" === $part || "\r\n" === $part) {
-                $lines[] = $line.str_repeat('</span>', \count($open));
-                $line = implode('', $open);
-            } else {
-                $line .= $part;
-            }
-        }
-        $lines[] = $line;
-
-        return $lines;
     }
 
     /**
@@ -468,7 +442,11 @@ final readonly class EmailPreviewController
         // An environment of its own: the page does not depend on the templates and the settings of the application
         $twig = new Environment(new FilesystemLoader(\dirname(__DIR__).'/templates'), ['strict_variables' => true]);
 
+        // In the page itself: the routes of the assets are for the scripts only
+        $font = static fn (string $file): string => 'data:font/woff2;base64,'.base64_encode((string) file_get_contents(self::assetFile($file)));
+
         return $twig->render('page.html.twig', [
+            'fonts' => ['Libre Franklin' => $font('libre-franklin.woff2'), 'JetBrains Mono' => $font('jetbrains-mono.woff2')],
             'language' => CodeHighlighter::LABELS[$this->engine->language()] ?? 'Template',
             'help' => $this->engine->help(),
             'emails' => $emails,
@@ -582,10 +560,12 @@ final readonly class EmailPreviewController
         return \is_string($scenario) && \in_array($scenario, EmailPreview::scenarios($class), true) ? $scenario : null;
     }
 
-    private function render(string $class, ?string $theme = null, ?string $scenario = null, ?string $locale = null): RenderedEmail|\Throwable
+    private function render(string $class, ?string $theme = null, ?string $scenario = null, ?string $locale = null, bool $traced = false): RenderedEmail|\Throwable
     {
         try {
-            return $this->withLocale($locale, fn (): RenderedEmail => $this->engine->render($this->engine->create($class, $scenario), $theme));
+            return $this->withLocale($locale, fn (): RenderedEmail => $traced && $this->engine instanceof TagTracingEngine
+                ? $this->engine->renderTraced($this->engine->create($class, $scenario), $theme)
+                : $this->engine->render($this->engine->create($class, $scenario), $theme));
         } catch (\Throwable $exception) {
             return $exception;
         }
@@ -722,7 +702,8 @@ final readonly class EmailPreviewController
         }
         $position = strrpos($class, '\\');
 
-        return false === $position ? $class : substr($class, $position + 1);
+        // They all are e-mails: WelcomeEmail is Welcome
+        return (string) preg_replace('/(?<=.)Email$/', '', false === $position ? $class : substr($class, $position + 1));
     }
 
     private static function namespaceOf(string $class): string

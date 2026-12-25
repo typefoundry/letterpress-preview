@@ -12,7 +12,7 @@ use Typefoundry\Letterpress\Theme\Themes;
 /**
  * The smallest engine: one e-mail, "emails/order".
  */
-final readonly class PlainEngine implements PreviewEngine
+readonly class PlainEngine implements PreviewEngine
 {
     /**
      * @param list<string> $emails

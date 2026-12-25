@@ -17,7 +17,7 @@
         "symfony/routing": "^6.4 || ^7.0 || ^8.0",
         "symfony/translation-contracts": "^2.5 || ^3.0",
         "twig/twig": "^3.21",
-        "typefoundry/letterpress": "^1.0"
+        "typefoundry/letterpress": "^1.1"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.75",
@@ -61,7 +61,7 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "typefoundry/letterpress": "1.0.0"
+                    "typefoundry/letterpress": "1.1.0"
                 }
             }
         }
