@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 1.1.1
+
+-   Fixed: the highlight of a line of code ended at the edge of the panel when the code was scrolled sideways
+
 ## 1.1.0
 
 -   The code of the template is in the panel, next to the e-mail: point at a tag to see what it has made, or at an
