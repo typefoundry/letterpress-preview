@@ -1,0 +1,1669 @@
+{#
+    The preview of the e-mails: /_email. A page of its own, after "email dev" of React Email and the dev server
+    of Maizzle: the e-mails on the left, the e-mail at any width, its HTML and text, its checks and profile below.
+#}
+{%- macro icon(name, size = 16) -%}
+    <svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        {%- if name == 'mail' -%}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+        {%- elseif name == 'eye' -%}<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
+        {%- elseif name == 'code' -%}<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>
+        {%- elseif name == 'text' -%}<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>
+        {%- elseif name == 'desktop' -%}<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>
+        {%- elseif name == 'tablet' -%}<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/>
+        {%- elseif name == 'mobile' -%}<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>
+        {%- elseif name == 'copy' -%}<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+        {%- elseif name == 'download' -%}<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+        {%- elseif name == 'external' -%}<path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>
+        {%- elseif name == 'send' -%}<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>
+        {%- elseif name == 'search' -%}<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+        {%- elseif name == 'palette' -%}<path d="M12 21a9 9 0 1 1 9-9c0 2.5-2 3-3.5 3H15a2 2 0 0 0-1 3.7A1.6 1.6 0 0 1 12 21z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>
+        {%- elseif name == 'sun' -%}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        {%- elseif name == 'moon' -%}<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        {%- elseif name == 'check' -%}<path d="m5 12 5 5L20 7"/>
+        {%- elseif name == 'alert' -%}<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+        {%- elseif name == 'components' -%}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        {%- elseif name == 'clock' -%}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+        {%- elseif name == 'info' -%}<circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+        {%- elseif name == 'chevron' -%}<path d="m6 9 6 6 6-6"/>
+        {%- elseif name == 'folder' -%}<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        {%- elseif name == 'blocks' -%}<rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/><rect x="15" y="14" width="6" height="7" rx="1.5"/>
+        {%- elseif name == 'book' -%}<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5a2.5 2.5 0 0 0 0 5H19"/><path d="M8 7h7"/><path d="M8 11h5"/>
+        {%- elseif name == 'arrow-left' -%}<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+        {%- elseif name == 'layers' -%}<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>
+        {%- elseif name == 'user' -%}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+        {%- elseif name == 'braces' -%}<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>
+        {%- elseif name == 'globe' -%}<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>
+        {%- elseif name == 'a11y' -%}<circle cx="12" cy="4.5" r="1.5"/><path d="M5 8.5c2.3.7 4.6 1 7 1s4.7-.3 7-1"/><path d="M12 9.5V14"/><path d="m8.5 21 3.5-7 3.5 7"/>
+        {%- elseif name == 'inbox' -%}<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>
+        {%- elseif name == 'flask' -%}<path d="M9 3h6"/><path d="M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>
+        {%- elseif name == 'chevrons' -%}<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>
+        {%- elseif name == 'dock-right' -%}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>
+        {%- elseif name == 'dock-bottom' -%}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/>
+        {%- elseif name == 'wrap' -%}<path d="M3 6h18"/><path d="M3 12h15a3 3 0 0 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/>
+        {%- endif -%}
+    </svg>
+{%- endmacro -%}
+
+{#- The folders and the e-mails of a folder; a folder is open unless it was closed -#}
+{%- macro tree(node, depth = 0) -%}
+    {%- for name, folder in node.folders -%}
+        <div class="folder" data-folder="{{ folder.path }}" style="--depth: {{ depth }}">
+            <button type="button" class="folder-toggle" data-folder-toggle style="--depth: {{ depth }}">
+                <span class="chevron">{{ _self.icon('chevron', 12) }}</span>
+                {{ _self.icon('folder', 14) }}
+                <span class="name">{{ name }}</span>
+                <span class="count">{{ folder.count }}</span>
+            </button>
+            <div class="folder-children">{{ _self.tree(folder, depth + 1) }}</div>
+        </div>
+    {%- endfor -%}
+    {%- for email in node.emails -%}
+        <a class="email-link{{ email.active ? ' active' }}" href="{{ email.url }}" data-tooltip="{{ email.class }}" data-tooltip-side="right" style="--depth: {{ depth }}" data-email="{{ email.name|lower }} {{ email.class|lower }} {{ email.directory|default('')|lower }}">
+            {{ _self.icon('mail', 14) }}
+            <span class="name">{{ email.name }}</span>
+            {% if not email.hasPreview %}<span class="flag" data-tooltip="No EmailPreviewInterface: the preview has no data to build it" data-tooltip-side="right">no data</span>{% endif %}
+        </a>
+    {%- endfor -%}
+{%- endmacro -%}
+
+{#- The index: a section for each folder with e-mails, "folder / subfolder", and their cards with a thumbnail -#}
+{%- macro gallery(node, trail = []) -%}
+    {%- if node.emails is not empty -%}
+        <section class="gallery-section">
+            <h2 class="gallery-title">
+                {#- The folder over the categories (emails/) is not one: "account", "react / arcane" -#}
+                {%- for part in trail|length > 1 ? trail|slice(1) : trail -%}
+                    <span class="{{ loop.last ? 'current' : 'parent' }}">{{ part }}</span>{% if not loop.last %}<span class="sep">/</span>{% endif %}
+                {%- else -%}
+                    <span class="current">E-mails</span>
+                {%- endfor -%}
+                <span class="count">{{ node.emails|length }}</span>
+            </h2>
+            <div class="gallery-grid">
+                {%- for email in node.emails -%}
+                    <a class="thumb-card" href="{{ email.url }}">
+                        <span class="thumb" data-thumb>
+                            {%- if email.hasPreview -%}
+                                <iframe data-src="{{ email.frameUrl }}" title="{{ email.name }}" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+                            {%- else -%}
+                                <span class="thumb-empty">{{ _self.icon('mail', 22) }} No previewProps()</span>
+                            {%- endif -%}
+                        </span>
+                        <span class="thumb-meta">
+                            <strong>{{ email.name }}</strong>
+                            <span class="meta">{{ email.namespace }}</span>
+                        </span>
+                    </a>
+                {%- endfor -%}
+            </div>
+        </section>
+    {%- endif -%}
+    {%- for name, folder in node.folders -%}
+        {{ _self.gallery(folder, trail|merge([name])) }}
+    {%- endfor -%}
+{%- endmacro -%}
+
+{#- A frame of the stack trace: a template, a file of the application, a vendor -#}
+{%- macro frame(frame) -%}
+    <li class="trace-frame is-{{ frame.kind }}">
+        <span class="fn">{{ frame.function }}</span>
+        {% if frame.template %}
+            <span class="where tpl">{{ frame.template }}</span>
+        {% elseif frame.file %}
+            {% if frame.link %}<a class="where" href="{{ frame.link }}">{{ frame.file }}:{{ frame.line }}</a>{% else %}<span class="where">{{ frame.file }}:{{ frame.line }}</span>{% endif %}
+        {% endif %}
+    </li>
+{%- endmacro -%}
+
+{#- The e-mail in the inbox of a few mail clients: the sender, the subject and the preview text, cut as they cut them -#}
+{%- macro inbox(current) -%}
+    {%- set subject = current.subject ?? current.name -%}
+    {%- set others = [
+        ['Банк', 'Выписка за октябрь', 'Сформирована выписка по карте *4821. Откройте приложение, чтобы посмотреть'],
+        ['Доставка', 'Курьер приедет завтра с 10 до 14', 'Подтвердите удобное время или перенесите доставку на другой день'],
+    ] -%}
+    <div class="inbox" data-pane="inbox" hidden>
+        <div class="inbox-bar">
+            <label class="inbox-from">Sender <input type="text" id="inbox-from" data-inbox-from placeholder="Your shop" autocomplete="off"></label>
+            <div class="inbox-stats">
+                <span class="stat {{ subject|length > 60 ? 'warn' : 'ok' }}" data-tooltip="Phones show 30–40 characters, Gmail on the web about 70">Subject <b>{{ subject|length }}</b> characters</span>
+                <span class="stat {{ current.preheaderFromBody ? 'err' : (current.preheader|length < 40 ? 'warn' : 'ok') }}" data-tooltip="40–130 characters fit everywhere">Preview text <b>{{ current.preheader|length }}</b> characters</span>
+            </div>
+        </div>
+        {% if current.preheaderFromBody %}
+            <p class="inbox-note err">{{ _self.icon('alert', 14) }} No <code>&lt;Preview&gt;</code>: mail clients show the beginning of the email next to the subject, as below. Add it first in <code>&lt;Body&gt;</code>.</p>
+        {% elseif subject|length > 60 %}
+            <p class="inbox-note warn">{{ _self.icon('info', 14) }} The subject is long: phones cut it after 30–40 characters, put the point first.</p>
+        {% endif %}
+
+        <div class="inbox-grid">
+            {%- set names = {
+                gmail_web: 'Gmail · web', yandex_web: 'Yandex Mail · web', mailru_web: 'Mail.ru · web', outlook_web: 'Outlook · web',
+                apple_mail_mac: 'Apple Mail · Mac', gmail_app: 'Gmail · Android, iOS', ios_mail: 'Mail · iPhone', outlook_app: 'Outlook · Android, iOS',
+            } -%}
+            {%- for client in current.inboxClients -%}
+                {{ _self.inbox_client(client, names[client] ?? client, subject, current.preheader, others) }}
+            {%- endfor -%}
+        </div>
+    </div>
+{%- endmacro -%}
+
+{#- One mail client of the Inbox view: its list with the e-mail among two others; letterpress_dev.inbox_clients -#}
+{%- macro inbox_client(client, title, subject, preheader, others) -%}
+    {%- set wide = client in ['gmail_web', 'yandex_web', 'mailru_web'] -%}
+    <section class="client-mock {{ wide ? 'web' : 'phone' }} {{ client|replace({'_': '-'}) }}">
+        <h4>{{ title }}</h4>
+        {%- if client == 'gmail_web' -%}
+            <div class="mail-list">
+                {% for other in others|slice(0, 1) %}<div class="mail-row"><span class="from">{{ other[0] }}</span><span class="line"><span class="subj">{{ other[1] }}</span> <span class="pre">- {{ other[2] }}</span></span><span class="time">9:12</span></div>{% endfor %}
+                <div class="mail-row unread"><span class="from" data-inbox-sender></span><span class="line"><span class="subj" data-subject>{{ subject }}</span> <span class="pre">- <span data-preheader>{{ preheader }}</span></span></span><span class="time">10:24</span></div>
+                {% for other in others|slice(1) %}<div class="mail-row"><span class="from">{{ other[0] }}</span><span class="line"><span class="subj">{{ other[1] }}</span> <span class="pre">- {{ other[2] }}</span></span><span class="time">Вчера</span></div>{% endfor %}
+            </div>
+        {%- elseif client == 'yandex_web' -%}
+            <div class="mail-list">
+                <div class="mail-row unread"><i class="dot"></i><span class="from" data-inbox-sender></span><span class="line"><span class="subj" data-subject>{{ subject }}</span><span class="pre" data-preheader>{{ preheader }}</span></span><span class="time">10:24</span></div>
+                {% for other in others %}<div class="mail-row"><i class="dot"></i><span class="from">{{ other[0] }}</span><span class="line"><span class="subj">{{ other[1] }}</span><span class="pre">{{ other[2] }}</span></span><span class="time">{{ loop.first ? '9:12' : '2 нояб' }}</span></div>{% endfor %}
+            </div>
+        {%- elseif client == 'mailru_web' -%}
+            <div class="mail-list">
+                <div class="mail-row unread"><span class="avatar" data-inbox-initial></span><span class="from" data-inbox-sender></span><span class="line"><span class="subj" data-subject>{{ subject }}</span><span class="pre" data-preheader>{{ preheader }}</span></span><span class="time">10:24</span></div>
+                {% for other in others %}<div class="mail-row"><span class="avatar">{{ other[0]|first }}</span><span class="from">{{ other[0] }}</span><span class="line"><span class="subj">{{ other[1] }}</span><span class="pre">{{ other[2] }}</span></span><span class="time">{{ loop.first ? '9:12' : '2 ноя' }}</span></div>{% endfor %}
+            </div>
+        {%- elseif client == 'outlook_web' or client == 'apple_mail_mac' -%}
+            {#- The list next to the reading pane: narrow, the sender, the subject and the preview text in three lines -#}
+            <div class="phone-screen list-pane">
+                <div class="phone-row unread"><i class="dot"></i><div class="body"><div class="top"><span class="from" data-inbox-sender></span><span class="time">10:24</span></div><div class="subj" data-subject>{{ subject }}</div><div class="pre{{ client == 'apple_mail_mac' ? ' two' }}" data-preheader>{{ preheader }}</div></div></div>
+                {% for other in others %}<div class="phone-row"><i class="dot"></i><div class="body"><div class="top"><span class="from">{{ other[0] }}</span><span class="time">{{ loop.first ? '9:12' : (client == 'apple_mail_mac' ? 'Вчера' : 'Пн 02.11') }}</span></div><div class="subj">{{ other[1] }}</div><div class="pre{{ client == 'apple_mail_mac' ? ' two' }}">{{ other[2] }}</div></div></div>{% endfor %}
+            </div>
+        {%- elseif client == 'gmail_app' or client == 'outlook_app' -%}
+            <div class="phone-screen">
+                <div class="phone-row unread"><span class="avatar" data-inbox-initial></span><div class="body"><div class="top"><span class="from" data-inbox-sender></span><span class="time">10:24</span></div><div class="subj" data-subject>{{ subject }}</div><div class="pre" data-preheader>{{ preheader }}</div></div></div>
+                {% for other in others %}<div class="phone-row"><span class="avatar">{{ other[0]|first }}</span><div class="body"><div class="top"><span class="from">{{ other[0] }}</span><span class="time">{{ loop.first ? '9:12' : '2 нояб.' }}</span></div><div class="subj">{{ other[1] }}</div><div class="pre">{{ other[2] }}</div></div></div>{% endfor %}
+            </div>
+        {%- elseif client == 'ios_mail' -%}
+            <div class="phone-screen">
+                <div class="phone-row unread"><i class="dot"></i><div class="body"><div class="top"><span class="from" data-inbox-sender></span><span class="time">10:24 ›</span></div><div class="subj" data-subject>{{ subject }}</div><div class="pre two" data-preheader>{{ preheader }}</div></div></div>
+                {% for other in others %}<div class="phone-row"><i class="dot"></i><div class="body"><div class="top"><span class="from">{{ other[0] }}</span><span class="time">{{ loop.first ? '9:12' : 'Вчера' }} ›</span></div><div class="subj">{{ other[1] }}</div><div class="pre two">{{ other[2] }}</div></div></div>{% endfor %}
+            </div>
+        {%- endif -%}
+    </section>
+{%- endmacro -%}
+
+{#- A list of warnings: Checks, Accessibility -#}
+{#- The warnings of one level: what is wrong, then what to do -#}
+{%- macro checks(list) -%}
+    <ul class="checks">
+        {% for warning in list %}
+            <li class="is-{{ warning.level }}">
+                {{ warning.message }}{% if warning.count > 1 %} <span class="times">× {{ warning.count }}</span>{% endif %}
+                {% if warning.hint %}<span class="hint">{{ warning.hint }}</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{%- endmacro -%}
+
+{#- The features of Can I email: the share of the mail clients, then the ones without it -#}
+{%- macro compat(rows, clients) -%}
+    <ul class="compat">
+        {% for row in rows %}
+            {% set issue = row.issue %}
+            <li class="compat-item">
+                <div class="compat-feature">
+                    <a class="feature" href="{{ issue.url }}" target="_blank" rel="noopener">{{ issue.title }}</a>
+                    {% if issue.count > 1 %}<span class="times">× {{ issue.count }}</span>{% endif %}
+                    <code class="where" title="{{ issue.where }}">{{ issue.where }}</code>
+                </div>
+                <span class="compat-support {{ issue.support < 50 ? 'err' : (issue.support < 80 ? 'warn' : 'ok') }}" tabindex="0" data-tooltip="Works in {{ issue.support }}% of the {{ clients|length }} mail clients; a partial support counts as half" data-tooltip-align="end">{{ issue.support }}%</span>
+                <div class="compat-clients">
+                    {#- A family in both lists: its platforms tell them apart -#}
+                    {% set both = row.unsupported|keys|filter(f => f in row.partial|keys) %}
+                    {% for family, info in row.unsupported %}
+                        <span class="client no" tabindex="0" data-client="{{ family }}" data-client-status="Not supported" data-client-platforms="{{ info.platforms }}">{{ family }}{% if family in both and info.short %} <small>{{ info.short }}</small>{% endif %}</span>
+                    {% endfor %}
+                    {% for family, info in row.partial %}
+                        <span class="client part" tabindex="0" data-client="{{ family }}" data-client-status="Partly supported" data-client-platforms="{{ info.platforms }}" data-client-notes="{{ info.notes }}">{{ family }}{% if family in both and info.short %} <small>{{ info.short }}</small>{% endif %}</span>
+                    {% endfor %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{%- endmacro -%}
+
+{%- macro ms(value) -%}{{ value < 10 ? value|number_format(2) : value|number_format(1) }}{%- endmacro -%}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>{{ current ? current.name ~ ' · ' }}Email Debug</title>
+    {{ include('_head.html.twig') }}
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            {% include '_mark.html.twig' %}
+            <a class="brand-name" href="{{ indexUrl }}" style="margin-right: auto">Email Debug<small>{{ emails|length }} {{ emails|length == 1 ? 'e-mail' : 'e-mails' }}</small></a>
+            <button class="icon-button" type="button" data-ui-toggle data-tooltip="Light / dark" aria-label="Light / dark">
+                <span data-ui-icon="dark">{{ _self.icon('moon') }}</span><span data-ui-icon="light">{{ _self.icon('sun') }}</span>
+            </button>
+        </div>
+        <div class="search">
+            {{ _self.icon('search', 14) }}
+            <input type="search" placeholder="Search e-mails" data-search autocomplete="off" aria-label="Search e-mails">
+            <kbd>/</kbd>
+        </div>
+        <nav class="email-list" data-list>
+            {% if emails is empty %}
+                <p class="empty">No e-mails yet.</p>
+            {% else %}
+                {{ _self.tree(tree) }}
+                <p class="empty" data-no-results hidden>No e-mails match.</p>
+            {% endif %}
+        </nav>
+        <div class="shortcuts">
+            <span><kbd>j</kbd><kbd>k</kbd> e-mails</span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> view</span>
+            <span><kbd>d</kbd><kbd>t</kbd><kbd>m</kbd> width</span>
+        </div>
+        <div class="sidebar-resize" data-sidebar-resize data-tooltip="Drag to resize · double-click to reset" data-tooltip-side="right"></div>
+    </aside>
+
+    {% if not current %}
+        <main class="main" style="grid-template-rows: minmax(0, 1fr)">
+            <section class="canvas">
+                <div class="welcome">
+                    <div class="welcome-inner">
+                        <h1>E-mails of the application</h1>
+                        <p>Every e-mail, rendered with the data of its static <code>previewProps()</code>. The page reloads when a template changes.</p>
+                        {% if emails is empty %}
+                            <p>{{ help|raw }}</p>
+                        {% else %}
+                            {{ _self.gallery(tree) }}
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+        </main>
+    {% else %}
+        {%- set fillable = current.syntax in ['simple', 'liquid', 'velocity', 'handlebars', 'mustache', 'mailchimp'] and not current.error -%}
+        <main class="main" data-statusurl="{{ current.statusUrl }}" data-sendurl="{{ current.sendUrl }}"{% if fillable %} data-syntax="{{ current.syntax }}" data-engineurl="{{ current.engineUrl }}"{% endif %}>
+            <header class="topbar">
+                <div class="topbar-main">
+                    <div class="title">
+                        <h1 data-subject>{{ current.subject ?? current.name }}</h1>
+                        <p>{{ current.name }}{% if current.template %} · {{ current.template }}{% endif %}</p>
+                    </div>
+                    <div class="toolbar actions">
+                        <button class="icon-button" type="button" data-copy="html" data-tooltip="Copy the HTML" aria-label="Copy the HTML">{{ _self.icon('copy') }}</button>
+                        <a class="icon-button" href="{{ current.downloadUrl }}" data-tooltip="Download the HTML" aria-label="Download the HTML">{{ _self.icon('download') }}</a>
+                        <a class="icon-button" href="{{ current.frameUrl }}" target="_blank" data-tooltip="Open the e-mail alone" aria-label="Open the e-mail alone">{{ _self.icon('external') }}</a>
+                        <button class="button primary" type="button" data-send-open{{ current.sendUrl and not current.error ? '' : ' disabled data-tooltip="Install symfony/mailer to send"' }}>{{ _self.icon('send', 14) }} Send</button>
+                    </div>
+                </div>
+                {#- The look of the e-mail on the left (the width, the view), its data on the right -#}
+                <div class="toolbar viewbar">
+                    <div class="segmented icons" role="group" aria-label="Width" data-devices>
+                        <button type="button" data-device="desktop" data-tooltip="Desktop (d)" aria-label="Desktop (d)">{{ _self.icon('desktop', 15) }}</button>
+                        <button type="button" data-device="tablet" data-tooltip="Tablet, 768 px (t)" aria-label="Tablet, 768 px (t)">{{ _self.icon('tablet', 15) }}</button>
+                        <button type="button" data-device="mobile" data-tooltip="Mobile, 375 px (m)" aria-label="Mobile, 375 px (m)">{{ _self.icon('mobile', 15) }}</button>
+                    </div>
+                    <div class="segmented" role="group" aria-label="View">
+                        <button type="button" data-view="preview" data-tooltip="Preview (1)">{{ _self.icon('eye', 14) }} Preview</button>
+                        <button type="button" data-view="text" data-tooltip="Text (2)">{{ _self.icon('text', 14) }} Text</button>
+                        <button type="button" data-view="inbox" data-tooltip="In the inbox (3)">{{ _self.icon('inbox', 14) }} Inbox</button>
+                        <button type="button" data-view="source" data-tooltip="HTML (4)">{{ _self.icon('code', 14) }} HTML</button>
+                        {% if current.twig and not current.error %}<button type="button" data-view="twig" data-tooltip="The {{ language }} template (5)">{{ _self.icon('braces', 14) }} {{ language }}</button>{% endif %}
+                    </div>
+                    <span class="spacer"></span>
+                    <div class="context" role="group" aria-label="The e-mail">
+                        {% if fillable %}
+                            <label class="select" data-tooltip="As received: the substitutions of the Substitutions tab filled in, as the mail service will">
+                                {{ _self.icon('user', 14) }}
+                                <select data-fill aria-label="Substitutions">
+                                    <option value="">As sent · {{ current.syntax }}</option>
+                                    <option value="received">As received · substitutions</option>
+                                </select>
+                            </label>
+                        {% endif %}
+                        {% if current.scenarios %}
+                            <label class="select" data-tooltip="Scenario: the data of previewScenarios()">
+                                {{ _self.icon('flask', 14) }}
+                                <select data-scenario aria-label="Scenario">
+                                    {% for name, url in current.scenarios %}
+                                        <option value="{{ url }}"{{ (loop.first and current.scenario is null) or name == current.scenario ? ' selected' }}>{{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                        {% endif %}
+                        <label class="select" data-tooltip="The email as it is, with the theme of Letterpress, or in the dark mode of a mail client, by the Litmus chart; an approximation, check the real client, Litmus or Email on Acid">
+                            {{ _self.icon('moon', 14) }}
+                            <select data-dark aria-label="Dark mode of a mail client">
+                                <option value="">As it is · the Letterpress theme</option>
+                                <option value="apple">Dark: Apple Mail, iOS Mail · dark_colors</option>
+                                <option value="partial">Dark: Outlook.com, new Outlook, Outlook iOS/Android/Mac, Gmail Android · partial inversion</option>
+                                <option value="full">Dark: Outlook for Windows (classic), Gmail iOS · full inversion</option>
+                            </select>
+                        </label>
+                        {% if current.locales %}
+                            <label class="select" data-tooltip="Language: the translations of the email">
+                                {{ _self.icon('globe', 14) }}
+                                <select data-locale aria-label="Language">
+                                    {% for name, url in current.locales %}
+                                        <option value="{{ url }}"{{ name == current.locale ? ' selected' }}>{{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if current.sendUrl %}
+                    <form class="popover" data-send hidden>
+                        <h3>Send a test e-mail</h3>
+                        <p>With the mailer of the application, theme {{ current.theme }}.</p>
+                        <label>To<input type="email" name="to" required placeholder="you@example.com" data-remember="to"></label>
+                        <label>From<input type="text" name="from" required placeholder="Shop &lt;noreply@example.com&gt;" data-remember="from"></label>
+                        <button class="button primary" type="submit">{{ _self.icon('send', 14) }} Send</button>
+                    </form>
+                {% endif %}
+            </header>
+
+            <section class="canvas" data-canvas>
+                <div class="stage">
+                    {% if current.error %}
+                        {% set e = current.errorView %}
+                        <div class="error-view" data-error>
+                            <div class="error-head">
+                                <span class="error-icon">{{ _self.icon('alert', 18) }}</span>
+                                <div class="error-title">
+                                    <div class="error-kicker">The e-mail is not rendered <span class="error-class" data-tooltip="{{ e.class }}">{{ e.shortClass }}</span></div>
+                                    <h2>{{ e.messageHtml|raw }}</h2>
+                                </div>
+                                <button class="icon-button" type="button" data-copy-error data-tooltip="Copy the error" aria-label="Copy the error">{{ _self.icon('copy') }}</button>
+                            </div>
+
+                            {% if e.suggestions or e.hints %}
+                                <div class="error-hints">
+                                    {% if e.suggestions %}
+                                        <p>{{ _self.icon('info', 14) }} Did you mean {% for suggestion in e.suggestions -%}
+                                            <code>&lt;{{ suggestion }}&gt;</code>{{ not loop.last ? (loop.revindex == 2 ? ' or ' : ', ') }}
+                                        {%- endfor %}?</p>
+                                    {% endif %}
+                                    {% for hint in e.hints %}<p>{{ _self.icon('info', 14) }} {{ hint }}</p>{% endfor %}
+                                </div>
+                            {% endif %}
+
+                            {% if e.source %}
+                                <div class="error-source">
+                                    <div class="error-source-bar">
+                                        {{ _self.icon('code', 14) }}
+                                        <span class="file">{{ e.source.path ?? e.source.name }}<b>:{{ e.source.line }}</b></span>
+                                        <span class="spacer"></span>
+                                        {% if e.source.link %}<a class="open" href="{{ e.source.link }}">{{ _self.icon('external', 13) }} Open in the IDE</a>{% endif %}
+                                    </div>
+                                    <pre>{% for line in e.source.lines %}<span class="src-line{{ line.error ? ' error' }}"><span class="num">{{ line.number }}</span>{{ line.html|raw }}</span>{% endfor %}</pre>
+                                </div>
+                            {% endif %}
+
+                            <details class="error-trace" data-error-trace>
+                                <summary>{{ _self.icon('chevron', 14) }} Stack trace <span class="meta" style="display: inline">{{ e.frames|length - e.vendorFrames }} of the application and templates</span></summary>
+                                {% if e.vendorFrames %}
+                                    <label class="trace-vendors"><input type="checkbox" data-trace-vendors> Show {{ e.vendorFrames }} frames of the vendors</label>
+                                {% endif %}
+                                <ol class="trace-frames">
+                                    {% for frame in e.frames %}{{ _self.frame(frame) }}{% endfor %}
+                                </ol>
+                            </details>
+
+                            {% for previous in e.previous %}
+                                <p class="error-previous"><span class="error-class" data-tooltip="{{ previous.class }}">{{ previous.class|split('\\')|last }}</span> {{ previous.message }}</p>
+                            {% endfor %}
+                            <textarea hidden data-error-text>{{ e.text }}</textarea>
+                        </div>
+                    {% else %}
+                        <div data-pane="preview">
+                            <div class="viewport-label"><b data-width-label>—</b><span>×</span><span data-height-label>—</span></div>
+                        </div>
+                        <div class="frame" data-pane="preview" data-frame>
+                            <span class="handle left" data-handle="-1" aria-label="Drag to resize"></span>
+                            <iframe src="{{ current.frameUrl }}" title="E-mail" scrolling="no"></iframe>
+                            <span class="handle right" data-handle="1" aria-label="Drag to resize"></span>
+                        </div>
+                        <div class="code" data-pane="source" hidden>
+                            <div class="code-bar">
+                                {{ _self.icon('code', 14) }} HTML · {{ (current.size / 1024)|number_format(1) }} KB
+                                <span class="spacer"></span>
+                                <button class="icon-button" type="button" data-wrap="source" data-tooltip="Wrap the lines" aria-label="Wrap the lines">{{ _self.icon('wrap') }}</button>
+                                <button class="icon-button" type="button" data-copy="html" data-tooltip="Copy" aria-label="Copy">{{ _self.icon('copy') }}</button>
+                            </div>
+                            <pre data-source data-wrappable="source"></pre>
+                        </div>
+                        <div class="code" data-pane="text" hidden>
+                            <div class="code-bar">
+                                {{ _self.icon('text', 14) }} Plain text
+                                <span class="spacer"></span>
+                                <button class="icon-button" type="button" data-copy="text" data-tooltip="Copy" aria-label="Copy">{{ _self.icon('copy') }}</button>
+                            </div>
+                            <pre class="wrap" data-text></pre>
+                        </div>
+                        {{ _self.inbox(current) }}
+                        {% if current.twig %}
+                            <div class="code" data-pane="twig" hidden>
+                                <div class="code-bar">
+                                    {{ _self.icon('braces', 14) }} <span class="code-file" data-tooltip="{{ current.twig.name }}">{{ current.twig.path ?? current.twig.name }}</span> · {{ current.twig.lines|length }} {{ current.twig.lines|length == 1 ? 'line' : 'lines' }}
+                                    <span class="spacer"></span>
+                                    {% if current.twig.link %}<a class="icon-button" href="{{ current.twig.link }}" data-tooltip="Open in the IDE" aria-label="Open in the IDE">{{ _self.icon('external') }}</a>{% endif %}
+                                    <button class="icon-button" type="button" data-wrap="twig" data-tooltip="Wrap the lines" aria-label="Wrap the lines">{{ _self.icon('wrap') }}</button>
+                                    <button class="icon-button" type="button" data-copy="twig" data-tooltip="Copy" aria-label="Copy">{{ _self.icon('copy') }}</button>
+                                </div>
+                                <pre data-wrappable="twig">{% for line in current.twig.lines %}<span class="line">{{ line ? line|raw : ' ' }}</span>{% endfor %}</pre>
+                            </div>
+                        {% endif %}
+                        {# The HTML and the text as they are, for the code views and the copy #}
+                        <textarea hidden data-raw="html">{{ current.html }}</textarea>
+                        <textarea hidden data-raw="text">{{ current.text }}</textarea>
+                        {% if current.twig %}<textarea hidden data-raw="twig">{{ current.twig.code }}</textarea>{% endif %}
+                    {% endif %}
+                </div>
+            </section>
+
+            {% if not current.error %}
+                {% set profile = current.profile %}
+                <section class="panel" data-panel>
+                    <div class="panel-resize" data-panel-resize data-tooltip="Drag to resize · double-click to hide" data-tooltip-side="top"></div>
+                    <div class="panel-tabs">
+                        <div class="tab-list" role="tablist" data-tab-list>
+                        {% set checks = current.checks %}
+                        {% set toFix = (checks.error ?? []) is not empty or (checks.warning ?? []) is not empty %}
+                        <button type="button" role="tab" data-tab="checks" data-tooltip="Mistakes, mail clients, accessibility">
+                            {{ _self.icon(toFix ? 'alert' : 'check', 14) }} Checks
+                            {% for level, class in {error: 'err', warning: 'warn'} %}
+                                {% if checks[level] ?? [] %}<span class="pill {{ class }}">{{ checks[level]|length }}</span>{% endif %}
+                            {% endfor %}
+                            {% if not toFix %}<span class="pill ok">OK</span>{% endif %}
+                        </button>
+                        {% if current.compatibility %}
+                            {% set compat = current.compatibility %}
+                            {% set compatToCheck = compat.issues|filter(row => row.issue.isToCheck()) %}
+                            <button type="button" role="tab" data-tab="compatibility" data-tooltip="What some mail clients do not support">{{ _self.icon('layers', 14) }} Clients
+                                {% if compatToCheck %}<span class="pill warn">{{ compatToCheck|length }}</span>{% endif %}
+                            </button>
+                        {% endif %}
+                        {% if fillable %}
+                            <button type="button" role="tab" data-tab="substitutions" data-tooltip="The values of a recipient, to see the e-mail as received">{{ _self.icon('braces', 14) }} Substitutions <span class="pill" data-substitutions-pill hidden></span></button>
+                        {% endif %}
+                        {% set sizeLevel = current.size > 102 * 1024 ? 'err' : (current.size > 90 * 1024 ? 'warn' : '') %}
+                        <button type="button" role="tab" data-tab="rendering" data-tooltip="Subject, size, template, build time">{{ _self.icon('info', 14) }} Info
+                            {% if sizeLevel %}<span class="pill {{ sizeLevel }}">{{ (current.size / 1024)|round }} KB</span>{% endif %}
+                        </button>
+                        </div>
+                        {# The tabs that do not fit, as in Chrome DevTools #}
+                        <div class="tab-more-wrap">
+                            <button class="icon-button tab-more" type="button" data-tab-more hidden aria-haspopup="menu" aria-expanded="false" aria-label="More tabs" data-tooltip="More tabs">{{ _self.icon('chevrons', 15) }}</button>
+                            <div class="tab-menu" role="menu" data-tab-menu hidden></div>
+                        </div>
+                        <span class="spacer"></span>
+                        <span class="live" data-live data-tooltip="Live: the page reloads when the e-mail changes" data-tooltip-side="left"><i></i></span>
+                        <button class="icon-button dock-toggle" type="button" data-dock-toggle data-tooltip="Dock to the right / to the bottom" data-tooltip-side="left" aria-label="Dock to the right or to the bottom"><span data-dock-icon="right">{{ _self.icon('dock-right') }}</span><span data-dock-icon="bottom">{{ _self.icon('dock-bottom') }}</span></button>
+                        <button class="icon-button panel-toggle" type="button" data-panel-toggle data-tooltip="Show / hide" data-tooltip-side="left" aria-label="Show / hide">{{ _self.icon('chevron') }}</button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="panel-section" data-section="checks">
+                            {% if checks is empty %}
+                                <div class="all-good"><span class="badge">{{ _self.icon('check', 16) }}</span> No issues: the code, the contrast, the alt texts, the links and the headings are fine.</div>
+                            {% endif %}
+                            {% if toFix %}{{ _self.checks((checks.error ?? [])|merge(checks.warning ?? [])) }}{% endif %}
+                            {% if checks.info ?? [] %}
+                                <details class="fold" data-fold="hints"{% if not toFix %} open{% endif %}>
+                                    <summary>Hints <span>{{ checks.info|length }}</span></summary>
+                                    {{ _self.checks(checks.info) }}
+                                </details>
+                            {% endif %}
+                        </div>
+
+                        {% if current.compatibility %}
+                            <div class="panel-section" data-section="compatibility">
+                                {% if compatToCheck %}
+                                    <p class="panel-intro">These may look different or be missing in some of the <span data-tooltip="{{ compat.clients|join(', ') }}" class="dotted">{{ compat.clients|length }} mail clients</span>.</p>
+                                    {{ _self.compat(compatToCheck, compat.clients) }}
+                                {% else %}
+                                    <div class="all-good"><span class="badge">{{ _self.icon('check', 16) }}</span> <span>Nothing to change for the <span data-tooltip="{{ compat.clients|join(', ') }}" class="dotted">{{ compat.clients|length }} mail clients</span>.</span></div>
+                                {% endif %}
+                                <a class="panel-source" href="https://www.caniemail.com" target="_blank" rel="noopener">Can I email, {{ compat.updated }}</a>
+                            </div>
+                        {% endif %}
+
+                        {% if fillable %}
+                            <div class="panel-section" data-section="substitutions">
+                                <div class="substitutions">
+                                    <p class="panel-intro">The values the mail service puts into the e-mail for one recipient.{% if current.substitutions is empty %} To keep them in the code: <code>EmailSubstitutionsInterface</code>.{% endif %}</p>
+                                    <div class="json-editor" data-json-editor>
+                                        <div class="json-editor-bar">
+                                            {{ _self.icon('braces', 14) }}<span class="json-editor-file">substitutions.json</span>
+                                            <span class="json-editor-state" data-json-state>JSON</span>
+                                            <span class="substitutions-actions">
+                                                <button class="button ghost" type="button" data-substitutions-reset hidden>Reset</button>
+                                                <button class="button primary" type="button" data-substitutions-show>{{ _self.icon('user', 14) }} Show as received</button>
+                                            </span>
+                                        </div>
+                                        <div class="json-editor-body">
+                                            <div class="json-gutter" aria-hidden="true"><div data-json-gutter></div></div>
+                                            <div class="json-stack">
+                                                <pre class="json-highlight" data-json-highlight aria-hidden="true"></pre>
+                                                <textarea class="json-input" id="substitutions-json" wrap="off" data-substitutions spellcheck="false" autocomplete="off" aria-label="Substitutions, JSON">{{ current.substitutions is empty ? '{}' : current.substitutions|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES')) }}</textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="substitutions-status" data-substitutions-status></span>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="panel-section" data-section="rendering">
+                            {% set percent = min(current.size / (102 * 1024) * 100, 100) %}
+                            <dl class="info">
+                                <dt>Subject</dt><dd>{{ current.subject ?? '—' }}</dd>
+                                <dt>Size</dt>
+                                <dd class="size"><span>{{ (current.size / 1024)|number_format(1) }} KB</span>
+                                    <span class="size-bar"><i style="width: {{ percent|round(1) }}%; background: var(--{{ sizeLevel ?: 'ok' }})"></i></span>
+                                    <span class="note">Gmail cuts at 102 KB</span>
+                                </dd>
+                                <dt>Template</dt>
+                                <dd>{% if current.twig.link ?? null %}<a href="{{ current.twig.link }}" data-tooltip="Open in the IDE"><code>{{ current.template }}</code></a>{% else %}<code>{{ current.template }}</code>{% endif %}</dd>
+                                {% if not (current.class starts with 'template:') %}<dt>Class</dt><dd><code>{{ current.class }}</code></dd>{% endif %}
+                                <dt>Theme</dt><dd>{{ current.theme }}</dd>
+                                {% if current.syntax and current.syntax != 'none' %}<dt>Syntax</dt><dd>{{ current.syntax }}</dd>{% endif %}
+                            </dl>
+                            {% if profile %}
+                                {% set step_labels = {twig: 'Twig', blade: 'Blade', css: 'CSS', inline: 'Inlining', text: 'Text version', minify: 'Minify', lint: 'Checks', cache: 'From the cache'} %}
+                                {% set own = profile.components|filter(c => not c.builtin)|sort((a, b) => b.duration <=> a.duration) %}
+                                <details class="fold" data-fold="build">
+                                    <summary>Build time <span>{{ _self.ms(profile.duration) }} ms</span></summary>
+                                    <dl class="times">
+                                        {% for step, duration in profile.steps %}
+                                            <dt>{{ step_labels[step] ?? step }}</dt><dd>{{ _self.ms(duration) }} ms</dd>
+                                        {% endfor %}
+                                    </dl>
+                                    {% if own %}
+                                        <h4 class="panel-title">Your components</h4>
+                                        <dl class="times">
+                                            {% for component in own %}
+                                                <dt title="{{ component.class ?? component.template }}"><code class="tag-name">&lt;{{ component.name }}&gt;</code>{% if component.count > 1 %} <span class="times-count">× {{ component.count }}</span>{% endif %}</dt><dd>{{ _self.ms(component.duration) }} ms</dd>
+                                            {% endfor %}
+                                        </dl>
+                                    {% endif %}
+                                </details>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+            {% endif %}
+        </main>
+    {% endif %}
+</div>
+<div class="toast" data-toast></div>
+<div class="client-card" data-client-card hidden></div>
+
+<script>{{ source('_fill.js') }}</script>
+<script>
+(() => {
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    // A click outside a popover closes it, but not a press inside it let go outside (a text selected in a field):
+    // the click then goes to an element both have in common, outside the popover
+    let pressed = null;
+    document.addEventListener('pointerdown', (event) => pressed = event.target, true);
+    const clickedOutside = (element, event) => !element.contains(event.target) && !(pressed && element.contains(pressed));
+
+    const store = {
+        get: (key, fallback) => { try { return localStorage.getItem('email-preview:' + key) ?? fallback; } catch (e) { return fallback; } },
+        set: (key, value) => { try { localStorage.setItem('email-preview:' + key, value); } catch (e) {} },
+        remove: (key) => { try { localStorage.removeItem('email-preview:' + key); } catch (e) {} },
+    };
+
+    // The light and dark look of the page
+    const ui = $('[data-ui-toggle]');
+    const paintUi = () => $$('[data-ui-icon]').forEach((icon) => icon.hidden = icon.dataset.uiIcon !== document.documentElement.dataset.ui);
+    paintUi();
+    ui?.addEventListener('click', () => {
+        const next = 'dark' === document.documentElement.dataset.ui ? 'light' : 'dark';
+        document.documentElement.dataset.ui = next;
+        store.set('ui', next);
+        paintUi();
+        // The e-mail as it is and the thumbnails are light or dark with the page
+        if (!store.get('dark', '')) $('[data-frame] iframe')?.contentWindow?.location.reload();
+        $$('[data-thumb].ready iframe').forEach((frame) => frame.contentWindow.location.reload());
+    });
+
+    // The toast
+    const toast = $('[data-toast]');
+    let toastTimer;
+    const notify = (message, error = false) => {
+        toast.textContent = message;
+        toast.classList.toggle('err', error);
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    };
+
+    // The search of the e-mails
+    const search = $('[data-search]');
+    // The folders: closed ones are remembered; the one of the e-mail is always open
+    let closed = new Set();
+    try { closed = new Set(JSON.parse(store.get('closed', '[]'))); } catch (e) {}
+    $$('[data-folder]').forEach((folder) => {
+        folder.classList.toggle('closed', closed.has(folder.dataset.folder) && !$('.email-link.active', folder));
+        $('[data-folder-toggle]', folder).addEventListener('click', () => {
+            folder.classList.toggle('closed');
+            folder.classList.contains('closed') ? closed.add(folder.dataset.folder) : closed.delete(folder.dataset.folder);
+            store.set('closed', JSON.stringify([...closed]));
+        });
+    });
+
+    search?.addEventListener('input', () => {
+        const query = search.value.trim().toLowerCase();
+        $$('[data-email]').forEach((link) => link.hidden = '' !== query && !link.dataset.email.includes(query));
+        // Deepest first: a folder is shown when an e-mail in it is
+        $$('[data-folder]').reverse().forEach((folder) => {
+            const visible = $$('[data-email]', folder).some((link) => !link.hidden);
+            folder.hidden = !visible;
+            if ('' !== query) folder.classList.toggle('closed', !visible);
+            else folder.classList.toggle('closed', closed.has(folder.dataset.folder) && !$('.email-link.active', folder));
+        });
+        const none = $('[data-no-results]');
+        if (none) none.hidden = $$('[data-email]').some((link) => !link.hidden);
+    });
+    search?.addEventListener('keydown', (event) => {
+        if ('Enter' === event.key) { const first = $$('[data-email]').find((link) => !link.hidden); if (first) location.href = first.href; }
+        if ('Escape' === event.key) { search.value = ''; search.dispatchEvent(new Event('input')); search.blur(); }
+    });
+
+    // The list of the e-mails keeps its scroll from one e-mail to the next: each one is a new page. Without a saved
+    // one (a link, a reload of another tab), the active e-mail is brought into view.
+    const list = $('[data-list]');
+    if (list) {
+        const listKey = 'email-preview:list-scroll';
+        let saved = null;
+        try { saved = sessionStorage.getItem(listKey); } catch (e) {}
+        if (null !== saved) list.scrollTop = Number(saved);
+        const active = $('.email-link.active', list);
+        if (active) {
+            const box = active.getBoundingClientRect(), view = list.getBoundingClientRect();
+            if (box.top < view.top || box.bottom > view.bottom) active.scrollIntoView({ block: 'center' });
+        }
+        const saveList = () => { try { sessionStorage.setItem(listKey, String(list.scrollTop)); } catch (e) {} };
+        list.addEventListener('scroll', saveList, { passive: true });
+        addEventListener('pagehide', saveList);
+    }
+
+    // The e-mail's own @media (prefers-color-scheme) of a frame, always true or always false by the given scheme, not by
+    // the one of the system; the other conditions (max-width…) are kept. The number of the dark rules.
+    const setScheme = (doc, scheme) => {
+        const feature = /\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g;
+        let darkRules = 0;
+        for (const sheet of doc.styleSheets) {
+            let list;
+            try { list = sheet.cssRules; } catch (e) { continue; }
+            for (let i = 0; i < list.length; i++) {
+                const rule = list[i];
+                if (!(rule instanceof doc.defaultView.CSSMediaRule) || !feature.test(rule.media.mediaText)) continue;
+                feature.lastIndex = 0;
+                if (/prefers-color-scheme\s*:\s*dark/.test(rule.media.mediaText)) darkRules++;
+                const media = rule.media.mediaText.replace(feature, (match, value) => value === scheme ? '(min-width: 0px)' : '(max-width: 0px)');
+                const body = [...rule.cssRules].map((inner) => inner.cssText).join('\n');
+                try { sheet.deleteRule(i); sheet.insertRule(`@media ${media} {\n${body}\n}`, i); } catch (e) {}
+            }
+        }
+        doc.documentElement.style.colorScheme = scheme;
+        return darkRules;
+    };
+    const uiScheme = () => 'dark' === document.documentElement.dataset.ui ? 'dark' : 'light';
+
+    // The thumbnails of the index: the e-mail at 640 px, scaled to the width of its card, light or dark with Letterpress
+    const thumbs = $$('[data-thumb]');
+    if (thumbs.length) {
+        const scale = new ResizeObserver((entries) => entries.forEach((entry) => entry.target.style.setProperty('--thumb-scale', String(entry.contentRect.width / 640))));
+        thumbs.forEach((thumb) => scale.observe(thumb));
+
+        // A card is the top 640 × 480 of the e-mail: only the images there are loaded (the server left them in data-src),
+        // and what is far below is removed from the document
+        const FOLD = 480;
+        const top = (img) => {
+            const box = img.getClientRects()[0];
+            if (!box) return Infinity;
+            // Not loaded, it is in the middle of its cell; loaded, it may fill the cell
+            const cell = img.closest('td, th')?.getBoundingClientRect();
+            return cell && cell.height < FOLD ? Math.min(box.top, cell.top) : box.top;
+        };
+        const loadImages = async (doc) => {
+            for (let waiting; (waiting = $$('img[data-src]', doc).filter((img) => top(img) < FOLD)).length;) {
+                // An image without a height moves the next ones when it is loaded: these are looked at after it
+                const next = waiting.findIndex((img) => !img.getAttribute('height'));
+                await Promise.all(waiting.slice(0, next < 0 ? waiting.length : next + 1).map((img) => new Promise((done) => {
+                    img.onload = img.onerror = done;
+                    [...(img.closest('picture')?.querySelectorAll('source[data-srcset]') ?? []), img].forEach((node) => {
+                        if (node.dataset.srcset) node.srcset = node.dataset.srcset;
+                    });
+                    img.src = img.dataset.src;
+                    img.removeAttribute('data-src');
+                })));
+            }
+        };
+        const prune = (node) => [...node.children].forEach((child) => {
+            const box = child.getBoundingClientRect();
+            // Not a cell: the others of its row would take its place
+            if (box.height && box.top > 2 * FOLD && !/^T[DH]$/.test(child.tagName)) child.remove();
+            else if (box.bottom > 2 * FOLD) prune(child);
+        });
+
+        // The cards on the screen and next to it, a few at a time
+        const queue = [];
+        let loading = 0;
+        const pump = () => {
+            while (loading < 4 && queue.length) {
+                const frame = queue.shift();
+                loading++;
+                frame.addEventListener('load', () => { loading--; pump(); }, { once: true });
+                frame.src = frame.dataset.src;
+            }
+        };
+        const near = new IntersectionObserver((entries) => {
+            entries.filter((entry) => entry.isIntersecting).forEach(({ target }) => {
+                near.unobserve(target);
+                queue.push(target);
+            });
+            pump();
+        }, { rootMargin: '200px' });
+        $$('[data-thumb] iframe').forEach((frame) => {
+            frame.addEventListener('load', async () => {
+                const doc = frame.contentDocument;
+                if (!doc?.body || 'about:blank' === doc.URL) return;
+                setScheme(doc, uiScheme());
+                frame.parentElement.classList.add('ready');
+                await loadImages(doc);
+                prune(doc.body);
+            });
+            near.observe(frame);
+        });
+    }
+
+    const main = $('[data-statusurl]');
+    if (!main) {
+        return;
+    }
+
+    // The views: preview, HTML, text
+    const raw = (name) => $(`[data-raw="${name}"]`)?.value ?? '';
+    const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const formatHtml = (html) => {
+        // One element a line, indented: the HTML of the e-mail is minified
+        const tokens = html.replace(/>\s+</g, '><').split(/(<!--[\s\S]*?-->|<[^>]+>)/).filter((token) => '' !== token.trim());
+        const voids = /^<(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr|!doctype)\b/i;
+        let depth = 0;
+        return tokens.map((token) => {
+            if (/^<\//.test(token)) depth = Math.max(depth - 1, 0);
+            const line = '  '.repeat(depth) + token.trim();
+            if (/^<[a-z]/i.test(token) && !voids.test(token) && !/\/>$/.test(token)) depth++;
+            return line;
+        }).join('\n');
+    };
+    // The highlighting of the HTML view, as an editor: the tags, their attributes and values, the comments, the
+    // doctype, the entities, and the CSS of <style> and of style="…" (at-rules, selectors, properties, values)
+    const span = (kind, text) => `<span class="t-${kind}">${escape(text)}</span>`;
+    // A value of CSS: colors and numbers, !important, functions, keywords
+    const cssValue = (value) => value.replace(/(#[0-9a-fA-F]{3,8}\b)|(!important)|(-?\d*\.?\d+[a-zA-Z%]*)|([a-zA-Z-]+)(?=\()|([a-zA-Z_][\w-]*)|([,()\/])|([^#!\w,()\/\s.-]+|[.-])/g,
+        (match, color, important, number, fn, word, punct, other) => color || number ? span('num', match) : important ? span('kw', match)
+            : fn ? span('fn', match) : word ? span('type', match) : punct ? span('punct', match) : escape(match));
+    // A selector, or the prelude of an at-rule: the classes and ids, the pseudo-classes, the tags
+    const cssSelector = (text) => text.replace(/([.#][\w-]+)|(::?[\w-]+)|(\[[^\]]*\])|(\d*\.?\d+[a-zA-Z%]*)|([a-zA-Z][\w-]*)|([(),>+~*:])|([^.#:\[\w(),>+~*]+)/g,
+        (match, cls, pseudo, attribute, number, word, punct) => cls ? span('sel', match) : pseudo ? span('kw', match) : attribute ? span('attr', match)
+            : number ? span('num', match) : word ? span('tag', match) : punct ? span('punct', match) : escape(match));
+    // CSS: a small scanner; state = {depth, block: in declarations, value: after the colon of a declaration}
+    const css = (source, state) => {
+        let html = '';
+        const tokens = /\/\*[\s\S]*?\*\/|"[^"]*"|'[^']*'|@[\w-]+|[{};]|[^{};"'@\/]+|\//g;
+        let match;
+        while ((match = tokens.exec(source))) {
+            const token = match[0];
+            if (token.startsWith('/*')) html += span('comment', token);
+            else if ('"' === token[0] || "'" === token[0]) html += span('str', token);
+            else if ('@' === token[0]) html += span('kw', token);
+            else if ('{' === token) {
+                state.depth++;
+                // A block of declarations, unless another block opens in it first (@media)
+                const rest = source.slice(tokens.lastIndex), open = rest.indexOf('{'), close = rest.indexOf('}');
+                state.block = -1 === open || (-1 !== close && close < open);
+                state.value = false;
+                html += span('punct', token);
+            } else if ('}' === token) {
+                state.depth = Math.max(0, state.depth - 1);
+                state.block = false;
+                state.value = false;
+                html += span('punct', token);
+            } else if (';' === token) {
+                state.value = false;
+                html += span('punct', token);
+            } else if (state.block) {
+                if (!state.value && token.includes(':')) {
+                    const colon = token.indexOf(':');
+                    const property = token.slice(0, colon);
+                    html += property.replace(/^(\s*)(.*?)(\s*)$/, (all, before, name, after) => escape(before) + span('prop', name) + escape(after)) + span('punct', ':') + cssValue(token.slice(colon + 1));
+                    state.value = true;
+                } else html += state.value ? cssValue(token) : escape(token);
+            } else html += cssSelector(token);
+        }
+        return html;
+    };
+    // A tag: <, its name, its attributes (style="…" as CSS), > or />
+    const tagHtml = (tag) => {
+        const [, open, name, attributes, close] = tag.match(/^(<\/?)([^\s>\/]+)([\s\S]*?)(\/?>)?$/) ?? [];
+        if (undefined === name) return escape(tag);
+        const body = attributes.replace(/(\s+)([^\s=>\/]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+))?|([\s\S])/g, (match, space, attribute, equals, value, other) => {
+            if (undefined !== other) return escape(other);
+            let html = escape(space) + span('attr', attribute);
+            if (undefined === value) return html;
+            html += span('punct', equals);
+            const quote = '"' === value[0] || "'" === value[0] ? value[0] : '';
+            const inner = quote ? value.slice(1, -1) : value;
+            if ('style' === attribute.toLowerCase()) return html + span('str', quote) + css(inner, { depth: 1, block: true, value: false }) + span('str', quote);
+            return html + span('str', value);
+        });
+        return span('punct', open) + span(/^!doctype$/i.test(name) ? 'kw' : 'tag', name) + body + span('punct', close ?? '');
+    };
+    // The lines of the formatted HTML, with the state of a <style> from one line to the next
+    const highlightLines = (lines) => {
+        let style = null;
+        return lines.map((full) => { const lead = full.match(/^ */)[0], line = full.slice(lead.length); return lead + line.replace(/(<!--[\s\S]*?-->)|(<[^>]*>?)|(&[#\w]+;)|([^<&]+|&)/g, (match, comment, tag, entity, text) => {
+            if (comment) return span('comment', comment);
+            if (tag) {
+                if (/^<style\b/i.test(tag)) style = { depth: 0, block: false, value: false };
+                else if (/^<\/style\b/i.test(tag)) style = null;
+                return tagHtml(tag);
+            }
+            if (entity) return span('num', entity);
+            return style ? css(text, style) : span('text', text);
+        }); });
+    };
+    let sourceReady = false;
+    // "As received": the e-mail filled with the substitutions of a recipient (fillReceived() below)
+    let received = null;
+    const showSource = () => {
+        if (sourceReady) return;
+        $('[data-source]').innerHTML = highlightLines(formatHtml(raw('html')).split('\n')).map((line) => `<span class="line">${line}</span>`).join('');
+        $('[data-text]').innerHTML = (received?.text ?? raw('text')).split('\n').map((line) => `<span class="line">${escape(line) || ' '}</span>`).join('');
+        sourceReady = true;
+    };
+    $$('[data-wrap]').forEach((button) => button.addEventListener('click', () => $(`[data-wrappable="${button.dataset.wrap}"]`)?.classList.toggle('wrap')));
+
+    const setView = (view) => {
+        // A view the e-mail has not (Twig, without a template known to the loader): the preview
+        if (!$(`[data-view="${view}"]`)) view = 'preview';
+        $$('[data-view]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+        $$('[data-pane]').forEach((pane) => pane.hidden = pane.dataset.pane !== view);
+        // Kept in its place, the views do not move: inactive out of the preview
+        $('[data-devices]').classList.toggle('inactive', 'preview' !== view);
+        if ('preview' !== view) showSource();
+        store.set('view', view);
+    };
+    $$('[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
+
+    // The width: desktop, tablet, mobile, or dragged
+    const frame = $('[data-frame]');
+    const iframe = frame?.querySelector('iframe');
+    const widths = { desktop: null, tablet: 768, mobile: 375 };
+    const label = () => {
+        if (!frame) return;
+        $('[data-width-label]').textContent = Math.round(frame.getBoundingClientRect().width) + ' px';
+        $('[data-height-label]').textContent = iframe.offsetHeight + ' px';
+    };
+    const setWidth = (width) => {
+        if (!frame) return;
+        frame.style.width = null === width ? '100%' : width + 'px';
+        setTimeout(() => { fit(); label(); }, 200);
+    };
+    const setDevice = (device) => {
+        $$('[data-device]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.device === device)));
+        setWidth(widths[device] ?? null);
+        store.set('device', device);
+        store.set('width', '');
+    };
+    $$('[data-device]').forEach((button) => button.addEventListener('click', () => setDevice(button.dataset.device)));
+    // A dragged width: the device it falls into stays pressed, the control never shows nothing chosen
+    const pressFor = (width) => {
+        const device = width <= widths.mobile ? 'mobile' : (width <= widths.tablet ? 'tablet' : 'desktop');
+        $$('[data-device]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.device === device)));
+    };
+
+    $$('[data-handle]').forEach((handle) => handle.addEventListener('pointerdown', (event) => {
+        // Centered: the width changes twice the move of the pointer
+        const startX = event.clientX, startWidth = frame.getBoundingClientRect().width, side = Number(handle.dataset.handle);
+        const max = frame.parentElement.getBoundingClientRect().width - 48;
+        frame.classList.add('resizing');
+        handle.setPointerCapture(event.pointerId);
+        const move = (moveEvent) => {
+            const width = Math.round(Math.min(max, Math.max(280, startWidth + side * 2 * (moveEvent.clientX - startX))));
+            frame.style.width = width + 'px';
+            pressFor(width);
+            store.set('width', String(width));
+            fit(); label();
+        };
+        const up = () => { frame.classList.remove('resizing'); handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', up);
+    }));
+
+    // The frame is as high as the e-mail: one scroll, the one of the canvas
+    const fit = () => {
+        const document = iframe?.contentDocument;
+        if (!document?.documentElement || !frame.classList.contains('ready') && 'complete' !== document.readyState) return;
+        iframe.style.height = '0px';
+        iframe.style.height = document.documentElement.scrollHeight + 'px';
+        try { sessionStorage.setItem('email-preview:height', String(iframe.offsetHeight)); } catch (e) {}
+        label();
+    };
+    // The height of the previous e-mail until this one is loaded: the page does not jump
+    try { const height = sessionStorage.getItem('email-preview:height'); if (iframe && height) iframe.style.height = height + 'px'; } catch (e) {}
+    iframe?.addEventListener('load', () => {
+        fit();
+        // Shown once it is laid out: no white flash between the e-mails
+        requestAnimationFrame(() => frame.classList.add('ready'));
+        new ResizeObserver(fit).observe(iframe.contentDocument.body);
+        $$('img', iframe.contentDocument).forEach((img) => img.addEventListener('load', fit));
+        // The links of the e-mail open outside the preview
+        $$('a[href]', iframe.contentDocument).forEach((link) => link.target = '_blank');
+        // The keys work when the e-mail has the focus too
+        iframe.contentDocument.addEventListener('keydown', shortcuts);
+        applyDark(iframe.contentDocument, store.get('dark', ''));
+        restoreScroll();
+    });
+    addEventListener('resize', fit);
+
+    // The dark mode of the mail clients, roughly as they do it:
+    // An approximation by the Litmus chart (February 2025): the clients do not publish how they repaint.
+    // apple: the e-mail's own @media (prefers-color-scheme: dark), as Apple Mail does;
+    // partial: light backgrounds darkened and dark text lightened, the rest kept (Outlook.com and the new Outlook, which
+    // mark the colors they change with data-ogsc / data-ogsb, the Outlook apps, Gmail Android);
+    // full: dark backgrounds repainted too, everything inverted but the images (classic Outlook for Windows, Gmail iOS)
+    function applyDark(doc, mode) {
+        if (!doc?.documentElement) return;
+        // Not by the theme of the system. As it is: light or dark with the theme of Letterpress, the e-mail's own
+        // @media (prefers-color-scheme: dark) as a browser; a mail client: always its dark mode, Apple Mail with the
+        // e-mail's own dark rules, the clients that repaint (Outlook, Gmail) from the light e-mail
+        const apple = 'apple' === mode;
+        if (apple) mode = '';
+        const dark = apple || !!mode || 'dark' === document.documentElement.dataset.ui;
+        const darkRules = setScheme(doc, dark && !mode ? 'dark' : 'light');
+        if (dark && apple && 0 === darkRules) notify('The theme has no dark colors (dark_colors): Apple Mail shows the email as it is');
+        if (!dark || !mode) return;
+        // Color by color, the hue kept, the images untouched:
+        // partial: the light backgrounds darkened and the dark text lightened, the rest kept (Outlook.com, the new Outlook,
+        // the Outlook apps, Gmail Android); full: every color turned over, the dark backgrounds lightened too, the borders
+        // with them (the classic Outlook for Windows, Gmail iOS)
+        const full = 'full' === mode;
+        const parse = (color) => (color.match(/[\d.]+/g) || []).map(Number);
+        const hsl = ([r, g, b]) => {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+            if (max === min) return [0, 0, l];
+            const d = max - min, s = l > .5 ? d / (2 - max - min) : d / (max + min);
+            const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+            return [h * 60, s, l];
+        };
+        const toCss = ([h, s, l, alpha]) => `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}% / ${alpha})`;
+        const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+        const rgbOf = ([h, s, l]) => {
+            const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+            return [0, 8, 4].map((n) => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+        };
+        const luminance = (hslColor) => {
+            const [r, g, b] = rgbOf(hslColor).map((c) => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+            return .2126 * r + .7152 * g + .0722 * b;
+        };
+        const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+        const hslOf = (value) => {
+            const rgb = parse(value);
+            return rgb.length < 3 || 0 === (rgb[3] ?? 1) ? null : [...hsl(rgb), rgb[3] ?? 1];
+        };
+        // The color turned over, or the color as it is when the mode keeps it
+        const turn = ([h, s, l, alpha], background) => {
+            if (!full && (background ? l <= .5 : l >= .5)) return null;
+            return background
+                ? [h, s * (full ? .8 : .6), clamp(1 - l, .07, full ? .93 : .5), alpha]
+                : [h, s, clamp(1 - l, full ? .08 : .5, .92), alpha];
+        };
+        const view = doc.defaultView;
+        const page = [0, 0, .07, 1];
+        doc.documentElement.style.background = '#121212';
+        // All the colors read first, then changed: a child inherits the color of its parent, changed already, it would be
+        // turned over twice
+        const elements = [...doc.body.querySelectorAll('*')].filter((element) => 'IMG' !== element.tagName);
+        const read = new Map(elements.map((element) => [element, view.getComputedStyle(element)]));
+        const backgrounds = new Map();
+        for (const element of elements) {
+            const background = hslOf(read.get(element).backgroundColor);
+            if (background) backgrounds.set(element, turn(background, true) ?? background);
+        }
+        const behind = (element) => {
+            for (let node = element; node && node !== doc.body; node = node.parentElement) {
+                if (backgrounds.has(node) && backgrounds.get(node)[3] > .5) return backgrounds.get(node);
+            }
+            return page;
+        };
+        const changes = [];
+        for (const element of elements) {
+            const computed = read.get(element);
+            const background = hslOf(computed.backgroundColor);
+            if (background && turn(background, true)) changes.push([element, 'background-color', toCss(backgrounds.get(element))]);
+            // The text stays readable on its new background, as Outlook makes sure: else the light or the dark of its hue
+            const color = hslOf(computed.color);
+            if (color && element.childNodes.length) {
+                const ground = behind(element);
+                let text = turn(color, false) ?? color;
+                if (contrast(text, ground) < 4.5) {
+                    const [light, dark] = [[color[0], color[1], .92, color[3]], [color[0], color[1], .1, color[3]]];
+                    text = contrast(light, ground) >= contrast(dark, ground) ? light : dark;
+                }
+                if (text !== color) changes.push([element, 'color', toCss(text)]);
+            }
+            if (full) {
+                for (const side of ['top', 'right', 'bottom', 'left']) {
+                    const border = 'none' !== computed.getPropertyValue(`border-${side}-style`) && hslOf(computed.getPropertyValue(`border-${side}-color`));
+                    if (border) changes.push([element, `border-${side}-color`, toCss(turn(border, true))]);
+                }
+            }
+        }
+        for (const [element, property, value] of changes) element.style.setProperty(property, value, 'important');
+        doc.body.style.setProperty('background-color', '#121212', 'important');
+    }
+    const darkSelect = $('[data-dark]');
+    if (darkSelect) {
+        darkSelect.value = store.get('dark', '');
+        darkSelect.addEventListener('change', () => {
+            store.set('dark', darkSelect.value);
+            // From the e-mail as it is: each mode works on the original colors
+            iframe?.contentWindow?.location.reload();
+        });
+    }
+
+    // "As received": the substitutions of a recipient filled in as the mail service will, in the browser: simple here, Liquid
+    // with liquidjs, Velocity with velocityjs (close to the engines of the mail service, not the same). The source is the HTML
+    // as it is sent (data-raw), not the DOM of the frame: the browser would move #foreach out of a table.
+    const fillSelect = $('[data-fill]');
+    const editor = $('[data-substitutions]');
+    if (fillSelect && editor) {
+        const syntax = main.dataset.syntax;
+        const status = $('[data-substitutions-status]');
+        const pill = $('[data-substitutions-pill]');
+        const reset = $('[data-substitutions-reset]');
+        const original = editor.value;
+        const key = 'substitutions:' + location.pathname;
+        // The values of the mail service itself, when they are not given
+        const unsubscribe = 'https://unsubscribe.example/';
+        const system = {
+            handlebars: { unsubscribe_url: unsubscribe, unsubscribe, amazonSESUnsubscribeUrl: unsubscribe },
+            mustache: { 'pm:unsubscribe': unsubscribe },
+            mailchimp: { UNSUB: unsubscribe },
+        }[syntax] ?? { UnsubscribeUrl: unsubscribe };
+        const subjects = $$('[data-subject]').map((element) => [element, element.textContent]);
+        const preheaders = $$('[data-preheader]').map((element) => [element, element.textContent]);
+        const saved = store.get(key, null);
+        if (null !== saved) editor.value = saved;
+        reset.hidden = editor.value === original;
+
+        // The editor of the JSON: the colors of the code views under a transparent textarea, the line numbers aside
+        const jsonBox = $('[data-json-editor]');
+        const jsonHighlight = $('[data-json-highlight]');
+        const jsonGutter = $('[data-json-gutter]');
+        const jsonState = $('[data-json-state]');
+        const escapeHtml = (text) => text.replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]);
+        const highlightJson = (source) => escapeHtml(source).replace(
+            /("(?:\\.|[^"\\\n])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([{}\[\],:])/g,
+            (match, string, colon, literal, number, punct) => string
+                ? (colon ? `<span class="j-key">${string}</span><span class="j-punct">${colon}</span>` : `<span class="j-str">${string}</span>`)
+                : literal ? `<span class="j-lit">${literal}</span>` : number ? `<span class="j-num">${number}</span>` : `<span class="j-punct">${punct}</span>`,
+        );
+        const syncJson = () => {
+            jsonHighlight.scrollTop = editor.scrollTop;
+            jsonHighlight.scrollLeft = editor.scrollLeft;
+            jsonGutter.style.transform = `translateY(${-editor.scrollTop}px)`;
+        };
+        const paintJson = () => {
+            const value = editor.value;
+            // The last empty line keeps its height in the <pre>
+            jsonHighlight.innerHTML = highlightJson(value) + '\n ';
+            jsonGutter.textContent = Array.from({ length: value.split('\n').length }, (unused, index) => index + 1).join('\n');
+            let valid = true;
+            try { JSON.parse(value || '{}'); } catch (e) { valid = false; }
+            jsonBox.classList.toggle('invalid', !valid);
+            jsonState.textContent = valid ? 'Valid JSON' : 'Invalid JSON';
+            syncJson();
+        };
+        editor.addEventListener('input', paintJson);
+        editor.addEventListener('scroll', syncJson);
+        paintJson();
+
+        let engine = null;
+        const loadEngine = () => engine ??= new Promise((resolve, reject) => {
+            if (!main.dataset.engineurl) { resolve(); return; }
+            const script = document.createElement('script');
+            script.src = main.dataset.engineurl;
+            script.onload = () => resolve();
+            script.onerror = () => { engine = null; reject(new Error('The template engine is not loaded: ' + main.dataset.engineurl)); };
+            document.head.append(script);
+        });
+        const { fillSimple, fillMailchimp, handlebarsHelpers } = window.LetterpressFill;
+        let handlebars = null;
+        const handlebarsEngine = () => {
+            if (handlebars) return handlebars;
+            handlebars = window.Handlebars.create();
+            handlebars.registerHelper(handlebarsHelpers());
+            return handlebars;
+        };
+        let liquid = null;
+        const fill = async (source, data) => {
+            if ('simple' === syntax) return fillSimple(source, data);
+            if ('mailchimp' === syntax) return fillMailchimp(source, data);
+            await loadEngine();
+            if ('liquid' === syntax) return (liquid ??= new window.liquidjs.Liquid()).parseAndRender(source, data);
+            if ('handlebars' === syntax) return handlebarsEngine().compile(source)(data);
+            if ('mustache' === syntax) return window.Mustache.render(source, data);
+            return window.Velocity.render(source, data);
+        };
+        const parse = () => {
+            const data = JSON.parse(editor.value || '{}');
+            if (null === data || 'object' !== typeof data || Array.isArray(data)) throw new Error('The substitutions are an object: {"Name": "Ann"}');
+            return data;
+        };
+        const setStatus = (text, level = '') => { status.textContent = text; status.className = 'substitutions-status ' + level; };
+
+        const showButton = $('[data-substitutions-show]');
+        const show = (mode) => {
+            showButton.hidden = '' !== mode;
+            if (!iframe) return;
+            if (mode && received) iframe.srcdoc = received.html;
+            else iframe.removeAttribute('srcdoc');
+            subjects.forEach(([element, text]) => element.textContent = mode && received ? received.subject[0] : text);
+            preheaders.forEach(([element, text]) => element.textContent = mode && received ? received.subject[1] : text);
+            sourceReady = false;
+            if ('preview' !== store.get('view', 'preview')) showSource();
+        };
+        let run = 0;
+        const fillReceived = async () => {
+            const mode = fillSelect.value;
+            const current = ++run;
+            let data;
+            try {
+                const given = parse();
+                data = { ...system, ...given };
+                pill.hidden = true;
+            } catch (error) {
+                setStatus('JSON: ' + error.message, 'err');
+                pill.hidden = false;
+                pill.textContent = '!';
+                pill.className = 'pill err';
+                received = null;
+                show('');
+                return;
+            }
+            try {
+                const [html, text, subject] = await Promise.all([raw('html'), raw('text'), subjects[0]?.[1] ?? ''].map((source) => fill(source, data)));
+                // The preview text: without <Preview> it is the beginning of the body, cut in the middle of a tag
+                // (a loop opened, not closed): the engine fails on it. Then, as a mail client: the beginning of the text filled in.
+                const given = preheaders[0]?.[1] ?? '';
+                const preheader = await fill(given, data).catch(() => text.replace(/\([^)\s]*:\/\/[^)\s]*\)/g, '').replace(/\s+/g, ' ').trim().slice(0, given.length || 140));
+                if (current !== run) return;
+                received = { html, text, subject: [subject, preheader] };
+                setStatus(mode ? 'The email is shown as received: the frame, the subject, the preview text and the text version.' : '', 'ok');
+            } catch (error) {
+                if (current !== run) return;
+                received = null;
+                setStatus(syntax + ': ' + error.message, 'err');
+            }
+            show(mode);
+        };
+
+        // Before the drop-downs of the toolbar are made: they show this value
+        fillSelect.value = store.get('fill', '');
+        fillSelect.addEventListener('change', () => {
+            store.set('fill', fillSelect.value);
+            fillReceived();
+        });
+        let timer = null;
+        editor.addEventListener('input', () => {
+            reset.hidden = editor.value === original;
+            if (editor.value === original) store.remove(key); else store.set(key, editor.value);
+            clearTimeout(timer);
+            timer = setTimeout(fillReceived, 250);
+        });
+        // Typed text, as the keyboard does: in the history of the textarea, Ctrl+Z takes it back (setRangeText would not);
+        // execCommand is old, but the only way to it; without it, setRangeText
+        const typeText = (text) => {
+            editor.focus();
+            if (!document.execCommand('insertText', false, text)) {
+                editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, 'end');
+                editor.dispatchEvent(new Event('input'));
+            }
+        };
+        // Tab in the editor: four spaces, as the JSON is indented, not the next field; Enter keeps the indent of the line
+        editor.addEventListener('keydown', (event) => {
+            if ('Tab' === event.key && !event.shiftKey) {
+                event.preventDefault();
+                typeText('    ');
+            } else if ('Enter' === event.key && !event.isComposing) {
+                event.preventDefault();
+                const start = editor.selectionStart;
+                const line = editor.value.slice(editor.value.lastIndexOf('\n', start - 1) + 1, start);
+                let indent = line.match(/^\s*/)[0];
+                if (/[{\[]\s*$/.test(line)) indent += '    ';
+                typeText('\n' + indent);
+            }
+        });
+        // Reset in the history too: Ctrl+Z gives the changes back
+        reset.addEventListener('click', () => { editor.select(); typeText(original); });
+        showButton.addEventListener('click', () => {
+            fillSelect.value = 'received';
+            fillSelect.dispatchEvent(new Event('change'));
+        });
+        fillReceived();
+    }
+
+    // The theme of the e-mail
+    $('[data-scenario]')?.addEventListener('change', (event) => location.href = event.target.value);
+    $('[data-locale]')?.addEventListener('change', (event) => location.href = event.target.value);
+
+    // The selects of the toolbar as a drop-down in the look of the page; the <select> keeps the value and "change".
+    // "Gmail iOS · full inversion": the part after " · " is a hint on the right of the option, the button shows the rest.
+    const check = '<svg class="check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    const selectMenus = [];
+    function selectMenu(select) {
+        const label = select.closest('.select');
+        if (!label) return;
+        const id = `select-menu-${selectMenus.length}`;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'select-button';
+        button.setAttribute('aria-haspopup', 'listbox');
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-controls', id);
+        button.setAttribute('aria-label', select.getAttribute('aria-label') ?? '');
+        button.innerHTML = '<span class="value"></span><span class="chevron" aria-hidden="true"></span>';
+        const menu = document.createElement('div');
+        menu.className = 'select-menu';
+        menu.id = id;
+        menu.setAttribute('role', 'listbox');
+        menu.hidden = true;
+        const options = [...select.options].map((option, index) => {
+            const [text, hint] = option.text.split(' · ');
+            const item = document.createElement('div');
+            item.className = 'select-option';
+            item.id = `${id}-${index}`;
+            item.setAttribute('role', 'option');
+            item.innerHTML = `${check}<span></span>${hint ? '<span class="hint"></span>' : ''}`;
+            item.children[1].textContent = text;
+            if (hint) item.children[2].textContent = hint;
+            item.addEventListener('mousemove', () => setActive(index));
+            item.addEventListener('click', (event) => { event.preventDefault(); choose(index); });
+            menu.append(item);
+            return item;
+        });
+        label.classList.add('enhanced');
+        select.tabIndex = -1;
+        select.setAttribute('aria-hidden', 'true');
+        label.insertBefore(button, select);
+        label.append(menu);
+
+        let active = -1;
+        const sync = () => {
+            const [text] = (select.selectedOptions[0]?.text ?? '').split(' · ');
+            button.firstChild.textContent = text;
+            options.forEach((item, index) => item.setAttribute('aria-selected', String(index === select.selectedIndex)));
+        };
+        function setActive(index) {
+            active = Math.max(0, Math.min(options.length - 1, index));
+            options.forEach((item, i) => item.classList.toggle('active', i === active));
+            button.setAttribute('aria-activedescendant', options[active].id);
+            options[active].scrollIntoView({ block: 'nearest' });
+        }
+        function open() {
+            selectMenus.forEach((other) => other !== api && other.close());
+            menu.hidden = false;
+            label.classList.add('open');
+            button.setAttribute('aria-expanded', 'true');
+            menu.classList.remove('right');
+            if (menu.getBoundingClientRect().right > innerWidth - 8) menu.classList.add('right');
+            setActive(select.selectedIndex);
+        }
+        function close() {
+            if (menu.hidden) return;
+            menu.hidden = true;
+            label.classList.remove('open');
+            button.setAttribute('aria-expanded', 'false');
+            button.removeAttribute('aria-activedescendant');
+        }
+        function choose(index) {
+            close();
+            button.focus();
+            if (index === select.selectedIndex) return;
+            select.selectedIndex = index;
+            sync();
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        // The label would pass the click on to the button a second time
+        label.addEventListener('click', (event) => { if (event.target === label) event.preventDefault(); });
+        button.addEventListener('click', (event) => { event.preventDefault(); menu.hidden ? open() : close(); });
+        let typed = '', typedAt = 0;
+        button.addEventListener('keydown', (event) => {
+            const keys = {
+                ArrowDown: () => menu.hidden ? open() : setActive(active + 1),
+                ArrowUp: () => menu.hidden ? open() : setActive(active - 1),
+                Home: () => !menu.hidden && setActive(0),
+                End: () => !menu.hidden && setActive(options.length - 1),
+                Enter: () => menu.hidden ? open() : choose(active),
+                ' ': () => menu.hidden ? open() : choose(active),
+                Escape: () => close(),
+                Tab: () => { close(); return true; },
+            };
+            if (keys[event.key]) {
+                if (true !== keys[event.key]()) event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
+            // Type to jump to an option
+            if (1 === event.key.length && !event.metaKey && !event.ctrlKey && !event.altKey) {
+                typed = (Date.now() - typedAt < 600 ? typed : '') + event.key.toLowerCase();
+                typedAt = Date.now();
+                const found = options.findIndex((item) => item.children[1].textContent.toLowerCase().startsWith(typed));
+                if (found >= 0) { if (menu.hidden) open(); setActive(found); }
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        });
+        select.addEventListener('change', sync);
+        sync();
+        const api = { close, contains: (node) => label.contains(node) };
+        selectMenus.push(api);
+    }
+    $$('.topbar .select select').forEach(selectMenu);
+    document.addEventListener('click', (event) => selectMenus.forEach((menu) => clickedOutside(menu, event) && menu.close()));
+    addEventListener('blur', () => selectMenus.forEach((menu) => menu.close()));
+
+    // The inbox: the sender is typed once and remembered; the name of the "From" of the test send by default
+    const inboxFrom = $('[data-inbox-from]');
+    const showSender = () => {
+        const sender = inboxFrom.value.trim() || inboxFrom.placeholder;
+        $$('[data-inbox-sender]').forEach((element) => element.textContent = sender);
+        $$('[data-inbox-initial]').forEach((element) => element.textContent = sender.slice(0, 1).toUpperCase());
+    };
+    if (inboxFrom) {
+        inboxFrom.value = store.get('inbox-from', (store.get('send-from', '').match(/^\s*"?([^"<]+?)"?\s*</) || [])[1] || '');
+        inboxFrom.addEventListener('input', () => { store.set('inbox-from', inboxFrom.value); showSender(); });
+        showSender();
+    }
+
+    // Copy
+    $$('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(raw(button.dataset.copy));
+            notify({ html: 'The HTML is copied', twig: 'The template is copied' }[button.dataset.copy] ?? 'The text is copied');
+        } catch (e) {
+            notify('The browser does not allow copying here', true);
+        }
+    }));
+
+    // The test send
+    const sendForm = $('[data-send]');
+    $('[data-send-open]')?.addEventListener('click', () => {
+        if (!sendForm) return;
+        sendForm.hidden = !sendForm.hidden;
+        if (!sendForm.hidden) (sendForm.elements.to.value ? sendForm.elements.from : sendForm.elements.to).focus();
+    });
+    $$('[data-remember]').forEach((input) => input.value = store.get('send-' + input.dataset.remember, ''));
+    sendForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const to = sendForm.elements.to.value, from = sendForm.elements.from.value;
+        store.set('send-to', to); store.set('send-from', from);
+        const button = sendForm.querySelector('button');
+        button.disabled = true;
+        try {
+            const response = await fetch(main.dataset.sendurl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to, from }) });
+            const result = await response.json();
+            response.ok ? notify('Sent to ' + result.sent) : notify(result.error, true);
+            if (response.ok) sendForm.hidden = true;
+        } catch (e) {
+            notify('The e-mail is not sent: ' + e.message, true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+    document.addEventListener('click', (event) => {
+        if (sendForm && !sendForm.hidden && clickedOutside(sendForm, event) && !event.target.closest('[data-send-open]')) sendForm.hidden = true;
+    });
+
+    // The panel
+    const panel = $('[data-panel]');
+    const setTab = (tab) => {
+        $$('[data-tab]').forEach((button) => button.setAttribute('aria-selected', String(button.dataset.tab === tab)));
+        $$('[data-section]').forEach((section) => section.classList.toggle('active', section.dataset.section === tab));
+        store.set('tab', tab);
+        if ('function' === typeof layoutTabs) requestAnimationFrame(layoutTabs);
+    };
+    // The tabs that do not fit go into the » menu, as in Chrome DevTools; the chosen one always stays in the line
+    const tabList = $('[data-tab-list]'), tabMore = $('[data-tab-more]'), tabMenu = $('[data-tab-menu]');
+    const tabs = $$('[data-tab]');
+    const closeTabMenu = () => { if (tabMenu) { tabMenu.hidden = true; tabMore?.setAttribute('aria-expanded', 'false'); } };
+    const layoutTabs = () => {
+        if (!tabList || !tabMore || !panel) return;
+        tabs.forEach((tab) => tab.classList.remove('overflowed'));
+        tabMore.hidden = true;
+        // Folded on the right: a column of icons, all of them
+        if (panel.classList.contains('collapsed') && main.classList.contains('dock-right')) { closeTabMenu(); return; }
+        // The room: the line without the controls on its right and the » button
+        const bar = tabList.parentElement;
+        const others = [...bar.children].filter((child) => child !== tabList && !child.classList.contains('spacer') && !child.contains(tabMore));
+        const room = bar.clientWidth - 16 - others.reduce((sum, child) => sum + child.offsetWidth + 4, 0);
+        const widths = tabs.map((tab) => tab.offsetWidth + 2);
+        if (widths.reduce((a, b) => a + b, 0) <= room) { closeTabMenu(); return; }
+
+        const free = room - 34;
+        const chosen = tabs.findIndex((tab) => 'true' === tab.getAttribute('aria-selected'));
+        // The first ones that fit, in their order, and the chosen one
+        let used = chosen >= 0 ? widths[chosen] : 0;
+        let full = false;
+        tabs.forEach((tab, index) => {
+            const keep = index === chosen || (!full && used + widths[index] <= free);
+            if (index !== chosen) { keep ? used += widths[index] : full = true; }
+            tab.classList.toggle('overflowed', !keep);
+        });
+        tabMore.hidden = false;
+        tabMenu.innerHTML = '';
+        tabs.filter((tab) => tab.classList.contains('overflowed')).forEach((tab) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.setAttribute('role', 'menuitem');
+            item.innerHTML = tab.innerHTML;
+            item.addEventListener('click', () => { closeTabMenu(); tab.click(); });
+            tabMenu.append(item);
+        });
+    };
+    tabMore?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        tabMenu.hidden = !tabMenu.hidden;
+        tabMore.setAttribute('aria-expanded', String(!tabMenu.hidden));
+    });
+    document.addEventListener('click', (event) => { if (tabMenu && !tabMenu.hidden && clickedOutside(tabMenu, event)) closeTabMenu(); });
+    document.addEventListener('keydown', (event) => { if ('Escape' === event.key) closeTabMenu(); });
+    if (panel && tabList) new ResizeObserver(() => layoutTabs()).observe(panel);
+
+    // A tab opens its section, and the panel if it is folded; the chosen one again does nothing: the panel folds
+    // with its arrow or a double click on its edge only
+    $$('[data-tab]').forEach((button) => button.addEventListener('click', () => {
+        panel.classList.remove('collapsed');
+        setTab(button.dataset.tab);
+        store.set('panel', 'open');
+    }));
+    const resizer = $('[data-panel-resize]');
+    const setPanelHeight = (height) => panel.style.setProperty('--panel-height', height + 'px');
+    if (panel) setPanelHeight(Number(store.get('panel-height', 248)));
+    const setPanelWidth = (width) => main?.style.setProperty('--panel-width', width + 'px');
+    const docked = () => main?.classList.contains('dock-right');
+    resizer?.addEventListener('pointerdown', (event) => {
+        const startX = event.clientX, startY = event.clientY, body = $('.panel-body', panel);
+        const startHeight = panel.classList.contains('collapsed') ? 0 : body.getBoundingClientRect().height;
+        const startWidth = panel.getBoundingClientRect().width;
+        panel.classList.add('resizing');
+        resizer.setPointerCapture(event.pointerId);
+        const move = (moveEvent) => {
+            panel.classList.remove('collapsed');
+            if (docked()) {
+                // On the right: the width, the canvas keeps 320 px at least
+                const width = Math.round(Math.min(main.getBoundingClientRect().width - 320, Math.max(300, startWidth + startX - moveEvent.clientX)));
+                setPanelWidth(width);
+                store.set('panel-width', String(width));
+            } else {
+                const height = Math.round(Math.min(innerHeight - 180, Math.max(96, startHeight + startY - moveEvent.clientY)));
+                setPanelHeight(height);
+                store.set('panel-height', String(height));
+            }
+            store.set('panel', 'open');
+        };
+        const up = () => { panel.classList.remove('resizing'); resizer.removeEventListener('pointermove', move); resizer.removeEventListener('pointerup', up); };
+        resizer.addEventListener('pointermove', move);
+        resizer.addEventListener('pointerup', up);
+    });
+    // Bottom or right, as the dock of Chrome DevTools
+    const setDock = (dock) => {
+        main?.classList.toggle('dock-right', 'right' === dock);
+        // The tooltips of the tabs open to the left, inside the window
+        $$('[data-tab][data-tooltip]').forEach((tab) => 'right' === dock ? tab.dataset.tooltipSide = 'left' : delete tab.dataset.tooltipSide);
+        store.set('dock', dock);
+    };
+    if (panel) {
+        setPanelWidth(Number(store.get('panel-width', 460)));
+        setDock(store.get('dock', 'bottom'));
+    }
+    $('[data-dock-toggle]')?.addEventListener('click', () => setDock(docked() ? 'bottom' : 'right'));
+    resizer?.addEventListener('dblclick', () => {
+        panel.classList.toggle('collapsed');
+        store.set('panel', panel.classList.contains('collapsed') ? 'closed' : 'open');
+    });
+    $('[data-panel-toggle]')?.addEventListener('click', () => {
+        panel.classList.toggle('collapsed');
+        store.set('panel', panel.classList.contains('collapsed') ? 'closed' : 'open');
+    });
+
+    $('[data-trace-vendors]')?.addEventListener('change', (event) => $('[data-error-trace]').classList.toggle('with-vendors', event.target.checked));
+
+    // The error: copied as text, for an issue or a chat
+    $('[data-copy-error]')?.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText($('[data-error-text]').value);
+            notify('The error is copied');
+        } catch (e) {
+            notify('The browser does not allow copying here', true);
+        }
+    });
+
+    // A mail client of the compatibility: a card with its platforms and the notes of Can I email, at once
+    const clientCard = $('[data-client-card]');
+    const showClient = (chip) => {
+        const notes = (chip.dataset.clientNotes || '').split('\n').filter(Boolean);
+        clientCard.className = 'client-card ' + (chip.classList.contains('no') ? 'no' : 'part');
+        clientCard.innerHTML = `<strong>${escape(chip.dataset.client)}</strong><span class="status">${escape(chip.dataset.clientStatus)}</span>`
+            + (chip.dataset.clientPlatforms ? `<p class="platforms">${escape(chip.dataset.clientPlatforms)}</p>` : '')
+            + notes.map((note) => `<p class="note">${escape(note)}</p>`).join('');
+        clientCard.hidden = false;
+        const box = chip.getBoundingClientRect(), card = clientCard.getBoundingClientRect();
+        const left = Math.min(Math.max(8, box.left), innerWidth - card.width - 8);
+        const top = box.bottom + 6 + card.height > innerHeight ? box.top - card.height - 6 : box.bottom + 6;
+        clientCard.style.left = left + 'px';
+        clientCard.style.top = top + 'px';
+    };
+    $$('[data-client]').forEach((chip) => {
+        chip.addEventListener('mouseenter', () => showClient(chip));
+        chip.addEventListener('focus', () => showClient(chip));
+        chip.addEventListener('mouseleave', () => clientCard.hidden = true);
+        chip.addEventListener('blur', () => clientCard.hidden = true);
+    });
+    $('.panel-body')?.addEventListener('scroll', () => clientCard.hidden = true, { passive: true });
+
+    // Compatibility: all, or only what is not supported somewhere
+    // The folded parts stay as they were left
+    $$('[data-fold]').forEach((fold) => {
+        const key = 'fold:' + fold.dataset.fold;
+        const saved = store.get(key, '');
+        if (saved) fold.open = 'open' === saved;
+        $('summary', fold).addEventListener('click', () => store.set(key, fold.open ? 'closed' : 'open'));
+    });
+
+    // Live reload: the e-mail is built again on the server, the page reloads when it changes
+    const live = $('[data-live]');
+    let hash = null;
+    const canvas = $('[data-canvas]');
+    const saveScroll = () => { try { sessionStorage.setItem('email-preview:scroll:' + location.pathname, String(canvas.scrollTop)); } catch (e) {} };
+    const restoreScroll = () => {
+        try {
+            const top = sessionStorage.getItem('email-preview:scroll:' + location.pathname);
+            if (null !== top) { canvas.scrollTop = Number(top); sessionStorage.removeItem('email-preview:scroll:' + location.pathname); }
+        } catch (e) {}
+    };
+    const poll = async () => {
+        if (document.hidden) return;
+        try {
+            const response = await fetch(main.dataset.statusurl, { cache: 'no-store' });
+            const status = await response.json();
+            live?.classList.remove('off');
+            if (null !== hash && status.hash !== hash) { saveScroll(); location.reload(); }
+            hash = status.hash;
+        } catch (e) {
+            live?.classList.add('off');
+        }
+    };
+    if (panel) { poll(); setInterval(poll, 1500); }
+
+    // The resize handles: in the middle of the part of the e-mail that is on the screen
+    const frameBox = $('[data-frame]');
+    const placeHandles = () => {
+        if (!frameBox || !canvas) return;
+        const view = canvas.getBoundingClientRect(), box = frameBox.getBoundingClientRect();
+        const top = Math.max(box.top, view.top), bottom = Math.min(box.bottom, view.bottom);
+        frameBox.style.setProperty('--handle-y', (bottom > top ? (top + bottom) / 2 - box.top : box.height / 2) + 'px');
+    };
+    canvas?.addEventListener('scroll', placeHandles, { passive: true });
+    addEventListener('resize', placeHandles);
+    if (frameBox) new ResizeObserver(placeHandles).observe(frameBox);
+    if (panel) new ResizeObserver(placeHandles).observe(panel);
+
+    // The keys
+    function shortcuts(event) {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.('input, select, textarea')) return;
+        const links = $$('[data-email]').filter((link) => null !== link.offsetParent);
+        const index = links.findIndex((link) => link.classList.contains('active'));
+        const keys = {
+            j: () => links[Math.min(index + 1, links.length - 1)]?.click(),
+            k: () => links[Math.max(index - 1, 0)]?.click(),
+            1: () => setView('preview'), 2: () => setView('text'), 3: () => setView('inbox'), 4: () => setView('source'), 5: () => setView('twig'),
+            d: () => setDevice('desktop'), t: () => setDevice('tablet'), m: () => setDevice('mobile'),
+            '/': () => search?.focus(),
+        };
+        if (keys[event.key]) { event.preventDefault(); keys[event.key](); }
+    }
+    document.addEventListener('keydown', shortcuts);
+
+    // As it was
+    setView(store.get('view', 'preview'));
+    // The width of the previous e-mail, at once: no transition from the full width, the frame does not twitch
+    frame?.classList.add('resizing');
+    const width = Number(store.get('width', ''));
+    width ? (setWidth(width), pressFor(width)) : setDevice(store.get('device', 'desktop'));
+    if (frame) { frame.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => frame.classList.remove('resizing'))); }
+    if (panel) {
+        const savedTab = { components: 'rendering', info: 'rendering', accessibility: 'checks' }[store.get('tab', 'checks')] ?? store.get('tab', 'checks');
+        setTab($(`[data-tab="${savedTab}"]`) ? savedTab : 'checks');
+        if ('closed' === store.get('panel', 'open')) panel.classList.add('collapsed');
+    }
+})();
+</script>
+</body>
+</html>

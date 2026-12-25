@@ -1,0 +1,67 @@
+{
+    "name": "typefoundry/letterpress-preview",
+    "description": "The preview of the e-mails of Letterpress and their export, for the development packages of the frameworks: letterpress-dev-bundle (Symfony), letterpress-laravel-dev (Laravel)",
+    "type": "library",
+    "keywords": [
+        "dev",
+        "email",
+        "preview"
+    ],
+    "license": "MIT",
+    "version": "1.0.0",
+    "require": {
+        "php": "^8.2",
+        "symfony/console": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-foundation": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
+        "symfony/mime": "^6.4 || ^7.0 || ^8.0",
+        "symfony/routing": "^6.4 || ^7.0 || ^8.0",
+        "symfony/translation-contracts": "^2.5 || ^3.0",
+        "twig/twig": "^3.21",
+        "typefoundry/letterpress": "^1.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^11.5 || ^12.1",
+        "symfony/mailer": "^6.4 || ^7.0 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Typefoundry\\Letterpress\\Preview\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Typefoundry\\Letterpress\\Preview\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test-js": "node --test tests/js/*.test.cjs",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "check": [
+            "@cs",
+            "@phpstan",
+            "@test"
+        ]
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../letterpress",
+            "options": {
+                "symlink": true
+            }
+        }
+    ]
+}
