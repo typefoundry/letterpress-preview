@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 1.0.2
+
+-   A new logo: an e-mail put together from blocks
+
 ## 1.0.1
 
 -   The Inbox view shows the text of `<Preview>` again: it said "No `<Preview>`" for every e-mail
