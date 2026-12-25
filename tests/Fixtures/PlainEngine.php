@@ -19,6 +19,7 @@ final readonly class PlainEngine implements PreviewEngine
      */
     public function __construct(
         private array $emails = ['template:emails/order'],
+        private string $html = '<p>Hi, Ann</p>',
     ) {
     }
 
@@ -64,7 +65,7 @@ final readonly class PlainEngine implements PreviewEngine
 
     public function render(object $email, ?string $theme = null): RenderedEmail
     {
-        return new RenderedEmail('<p>Hi, Ann</p>', 'Hi, Ann', TemplateSyntax::NONE, []);
+        return new RenderedEmail($this->html, 'Hi, Ann', TemplateSyntax::NONE, []);
     }
 
     public function themes(): Themes

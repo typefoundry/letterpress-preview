@@ -37,6 +37,20 @@ final class EmailPreviewControllerTest extends TestCase
         self::assertStringContainsString('Add a <b>view</b>.', (string) $this->controller(new PlainEngine([]))->index()->getContent());
     }
 
+    public function testThePreviewTextIsTheOneOfThePreviewComponent(): void
+    {
+        $id = EmailPreviewController::id('template:emails/order');
+
+        $page = (string) $this->controller(new PlainEngine())->email(new Request(), $id)->getContent();
+        self::assertStringContainsString('No <code>&lt;Preview&gt;</code>', $page);
+
+        // As the component Preview of the core writes it
+        $html = '<div class="lp-preview" style="display: none;" data-skip-in-text="true">Your order is ready<div>&#8199;&#847;</div></div><p>Hi, Ann</p>';
+        $page = (string) $this->controller(new PlainEngine(html: $html))->email(new Request(), $id)->getContent();
+        self::assertStringNotContainsString('No <code>&lt;Preview&gt;</code>', $page);
+        self::assertStringContainsString('<span data-preheader>Your order is ready</span>', $page);
+    }
+
     public function testExport(): void
     {
         $directory = sys_get_temp_dir().'/letterpress-export-'.bin2hex(random_bytes(4));

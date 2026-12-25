@@ -705,7 +705,7 @@ final readonly class EmailPreviewController
             html_entity_decode(strip_tags($text), \ENT_QUOTES | \ENT_HTML5, 'UTF-8'),
         ));
 
-        if (1 === preg_match('#<div[^>]*class="[^"]*\bee-preview\b[^"]*"[^>]*>(.*?)</div>#s', $rendered->html, $match)) {
+        if (1 === preg_match('#<div[^>]*class="[^"]*\blp-preview\b[^"]*"[^>]*>(.*?)</div>#s', $rendered->html, $match)) {
             $text = $clean($match[1]);
             if ('' !== $text) {
                 return [$text, false];
