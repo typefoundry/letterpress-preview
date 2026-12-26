@@ -11,19 +11,24 @@ use Typefoundry\Letterpress\Rendering\TagTrace;
 final class TemplateCode
 {
     /** What has no tags of components inside, then a tag: its name, its attributes, its end */
-    private const TOKEN = '~\{\{--.*?--\}\}|\{\#.*?\#\}|\{%-?\s*verbatim\s*-?%\}.*?\{%-?\s*endverbatim\s*-?%\}|@verbatim\b.*?@endverbatim\b|@php\b(?!\s*\().*?@endphp\b|<\?(?:php\b|=).*?(?:\?>|\z)|\{\{.*?\}\}|\{%.*?%\}|\{!!.*?!!\}'
+    private const TOKEN = '\{\{--.*?--\}\}|\{\#.*?\#\}|\{%-?\s*verbatim\s*-?%\}.*?\{%-?\s*endverbatim\s*-?%\}|@verbatim\b.*?@endverbatim\b|\{\{.*?\}\}|\{%.*?%\}|\{!!.*?!!\}'
         .'|<(?<close>/?)(?<name>twig:[A-Za-z_][\w:.\-]*|[a-z][a-z0-9\-]*:[A-Z][\w:.\-]*|(?=[\w:]*[a-z]|A[\s/>])[A-Z][\w:]*)(?=[\s/>])'
-        .'(?:\{\#.*?\#\}|\{\{.*?\}\}|"(?:\{\{.*?\}\}|[^"])*"|\'(?:\{\{.*?\}\}|[^\'])*\'|[^>"\'{/]|\{|/(?!>))*(?<end>/?)>~s';
+        .'(?:\{\#.*?\#\}|\{\{.*?\}\}|"(?:\{\{.*?\}\}|[^"])*"|\'(?:\{\{.*?\}\}|[^\'])*\'|[^>"\'{/]|\{|/(?!>))*(?<end>/?)>';
+
+    /** PHP inside a Blade template, to the end of the file when it is not closed. In Twig it is a text, an example of code */
+    private const PHP = '@php\b(?!\s*\().*?@endphp\b|<\?(?:php\b|=).*?(?:\?>|\z)|';
 
     /**
      * The components of a template, the outer ones first.
      *
+     * @param string $language twig, blade: PreviewEngine::language()
+     *
      * @return list<array{name: string, place: string, start: int, end: int}> bytes of the code
      */
-    public static function components(string $code): array
+    public static function components(string $code, string $language): array
     {
         $components = $open = [];
-        preg_match_all(self::TOKEN, $code, $tags, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE | \PREG_UNMATCHED_AS_NULL);
+        preg_match_all('~'.('blade' === $language ? self::PHP : '').self::TOKEN.'~s', $code, $tags, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE | \PREG_UNMATCHED_AS_NULL);
         foreach ($tags as $tag) {
             $name = $tag['name'][0] ?? null;
             // A slot is a part of its component
@@ -51,13 +56,14 @@ final class TemplateCode
      *
      * @param string $highlighted the HTML of CodeHighlighter::highlight()
      * @param string $code        what it was made of
+     * @param string $language    twig, blade
      *
      * @return list<string>
      */
-    public static function lines(string $highlighted, string $code): array
+    public static function lines(string $highlighted, string $code, string $language): array
     {
         $starts = $ends = [];
-        foreach (self::components($code) as $component) {
+        foreach (self::components($code, $language) as $component) {
             $starts[$component['start']] = \sprintf('<span data-tag="%s" data-name="%s">', $component['place'], $component['name']);
             $ends[$component['end']] = ($ends[$component['end']] ?? 0) + 1;
         }

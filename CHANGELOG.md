@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.1.2
+
+-   Fixed: a Twig template with an example of PHP code (`<?php` without `?>`) lost the links between its tags and the
+    e-mail: the rest of the file was taken for PHP
+
 ## 1.1.1
 
 -   Fixed: the highlight of a line of code ended at the edge of the panel when the code was scrolled sideways

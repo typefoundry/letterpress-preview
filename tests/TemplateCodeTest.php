@@ -17,8 +17,17 @@ final class TemplateCodeTest extends TestCase
     {
         self::assertSame($expected, array_map(
             static fn (array $component): string => substr($code, $component['start'], $component['end'] - $component['start']),
-            TemplateCode::components($code),
+            TemplateCode::components($code, 'twig'),
         ));
+    }
+
+    public function testPhpIsCodeInBladeAndTextInTwig(): void
+    {
+        $names = static fn (string $code, string $language): array => array_column(TemplateCode::components($code, $language), 'name');
+
+        // An example of PHP code in an e-mail, not closed: the tags after it are tags
+        self::assertSame(['Html', 'Hr'], $names("{% set code %}\n<?php\n\nrun();\n{% endset %}\n<Html><Hr /></Html>", 'twig'));
+        self::assertSame(['Hr'], $names('<?php $a = "<Text>"; ?>@php $b = "<Text>"; @endphp<Hr />', 'blade'));
     }
 
     /**
@@ -41,7 +50,7 @@ final class TemplateCodeTest extends TestCase
     {
         $code = "{# Two\n   lines #}\n<Card title=\"Ann & Co\">\n    <Text\n      class=\"a\"\n    >Привет, {{ name }}</Text>\n\n</Card>";
         foreach (['twig', 'blade'] as $language) {
-            $lines = TemplateCode::lines(CodeHighlighter::highlight($code, $language), $code);
+            $lines = TemplateCode::lines(CodeHighlighter::highlight($code, $language), $code, $language);
 
             self::assertSame($code, html_entity_decode(strip_tags(implode("\n", $lines)), \ENT_QUOTES | \ENT_HTML5));
             foreach ($lines as $line) {

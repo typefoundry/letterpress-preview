@@ -429,7 +429,7 @@ final readonly class EmailPreviewController
             'path' => null !== $path && null !== $project && str_starts_with($path, $project) ? substr($path, \strlen($project)) : $path,
             'link' => $link,
             'code' => $code,
-            'lines' => TemplateCode::lines(CodeHighlighter::highlight(rtrim($code, "\n"), $this->engine->language()), $code),
+            'lines' => TemplateCode::lines(CodeHighlighter::highlight(rtrim($code, "\n"), $this->engine->language()), $code, $this->engine->language()),
         ];
     }
 
