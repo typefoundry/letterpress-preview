@@ -61,7 +61,7 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "typefoundry/letterpress": "1.2.1"
+                    "typefoundry/letterpress": "1.2.2"
                 }
             }
         }
